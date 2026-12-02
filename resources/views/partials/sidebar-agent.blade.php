@@ -1,8 +1,8 @@
 <aside class="app-sidebar" id="appSidebar">
     <!-- Brand Logo -->
-    <div class="sidebar-header">
-        <a href="{{ route('agent.dashboard') }}" class="d-flex align-items-center text-decoration-none">
-            <img src="{{ asset('assets/images/bulog-logo.png') }}" alt="Perum BULOG" class="sidebar-brand-img">
+    <div class="sidebar-header" style="padding: 20px 14px;">
+        <a href="{{ route('agent.dashboard') }}" class="d-flex align-items-center justify-content-center text-decoration-none w-100">
+            <img src="{{ asset('assets/images/bulog-logo.png') }}" alt="Perum BULOG" style="width: 190px; max-width: 95%; height: auto; max-height: none; object-fit: contain; display: block;">
         </a>
     </div>
 

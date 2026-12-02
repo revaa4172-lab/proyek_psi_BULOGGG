@@ -60,6 +60,7 @@
                         <td class="fw-semibold">{{ $application->verifikator->nama_lengkap }} ({{ $application->waktu_verifikasi ? $application->waktu_verifikasi->translatedFormat('d F Y H:i') : '-' }} WITA)</td>
                     </tr>
                     @endif
+                    
                 </tbody>
             </table>
 
@@ -72,6 +73,8 @@
             @if($application->catatan_agen)
                 <div class="p-3 bg-light rounded small"><strong>Catatan Tambahan Anda:</strong> {{ $application->catatan_agen }}</div>
             @endif
+
+             <button class="btn btn-sm btn-outline-warning">Konfirmasi</button>
         </div>
     </div>
 </div>

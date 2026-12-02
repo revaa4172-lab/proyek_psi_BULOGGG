@@ -29,7 +29,9 @@
         <main class="app-main flex-grow-1">
             <!-- Mobile Top Navbar -->
             <div class="d-lg-none bg-primary text-white p-3 d-flex justify-content-between align-items-center shadow-sm">
-                <img src="{{ asset('assets/images/bulog-logo.png') }}" alt="Perum BULOG" style="height: 100px;">
+                <div class="bg-white rounded-2 px-2 py-1 d-inline-block">
+                    <img src="{{ asset('assets/images/bulog-logo.png') }}" alt="Perum BULOG" style="height: 36px; width: auto; display: block;">
+                </div>
                 <button class="btn btn-outline-light btn-sm" id="sidebarToggleBtn" type="button">
                     <i class="bi bi-list fs-5"></i>
                 </button>
