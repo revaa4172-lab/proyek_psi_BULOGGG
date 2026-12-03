@@ -12,7 +12,7 @@
 
 @section('content')
 <div class="custom-card mb-4">
-    <form action="{{ route('admin.traceability.index') }}" method="GET" class="d-flex gap-2">
+    <form action="{{ route('admin.traceability.index') }}" method="GET" class="d-flex flex-column flex-sm-row gap-2">
         <input type="text" name="code" class="form-control" placeholder="Masukkan kode distribusi (DST-...) atau batch (BTH-...)" value="{{ $code }}">
         <button type="submit" class="btn btn-bulog-navy px-4">Lacak</button>
     </form>

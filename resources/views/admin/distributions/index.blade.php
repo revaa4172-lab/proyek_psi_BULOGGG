@@ -2,7 +2,7 @@
 
 @section('title', 'Realisasi Distribusi Beras')
 @section('page_title', 'Realisasi Distribusi Beras')
-@section('page_subtitle', 'Pencatatan surat jalan, pengiriman armada, dan verifikasi integritas data HMAC-SHA256')
+@section('page_subtitle', 'Pencatatan surat jalan, penugasan armada, dan pemantauan penyaluran beras SPHP ke mitra agen')
 
 @section('header_actions')
 <button type="button" class="btn btn-bulog-navy shadow-sm" data-bs-toggle="modal" data-bs-target="#createDistributionModal">
@@ -12,7 +12,7 @@
 
 @section('content')
 <div class="row g-3 mb-4">
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-12 col-sm-6 col-xl-3">
         <div class="stat-box">
             <div>
                 <div class="stat-label">Total Penyaluran</div>
@@ -21,7 +21,7 @@
             <div class="stat-icon-wrapper bg-primary-subtle text-primary"><i class="bi bi-boxes"></i></div>
         </div>
     </div>
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-12 col-sm-6 col-xl-3">
         <div class="stat-box">
             <div>
                 <div class="stat-label">Sedang Dikirim</div>
@@ -30,7 +30,7 @@
             <div class="stat-icon-wrapper bg-info-subtle text-info"><i class="bi bi-truck"></i></div>
         </div>
     </div>
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-12 col-sm-6 col-xl-3">
         <div class="stat-box">
             <div>
                 <div class="stat-label">Selesai Diterima</div>
@@ -39,7 +39,7 @@
             <div class="stat-icon-wrapper bg-success-subtle text-success"><i class="bi bi-check-circle"></i></div>
         </div>
     </div>
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-12 col-sm-6 col-xl-3">
         <div class="stat-box">
             <div>
                 <div class="stat-label">Total Kuantitas</div>
@@ -52,10 +52,10 @@
 
 <div class="custom-card mb-4">
     <form action="{{ route('admin.distributions.index') }}" method="GET" class="row g-2 align-items-center">
-        <div class="col-md-4">
+        <div class="col-12 col-md-4">
             <input type="text" name="search" class="form-control" placeholder="Cari kode DST, agen, supir, plat..." value="{{ request('search') }}">
         </div>
-        <div class="col-md-3">
+        <div class="col-12 col-sm-6 col-md-3">
             <select name="status" class="form-select">
                 <option value="">Semua Status</option>
                 <option value="Dikirim" {{ request('status') === 'Dikirim' ? 'selected' : '' }}>Dikirim</option>
@@ -64,7 +64,7 @@
                 <option value="Ditolak" {{ request('status') === 'Ditolak' ? 'selected' : '' }}>Ditolak</option>
             </select>
         </div>
-        <div class="col-md-3">
+        <div class="col-12 col-sm-6 col-md-3">
             <select name="id_agen" class="form-select">
                 <option value="">Semua Agen / Toko</option>
                 @foreach($agents as $a)
@@ -72,7 +72,7 @@
                 @endforeach
             </select>
         </div>
-        <div class="col-md-2 d-flex gap-2">
+        <div class="col-12 col-md-2 d-flex gap-2">
             <button type="submit" class="btn btn-primary w-100">Filter</button>
             @if(request()->hasAny(['search', 'status', 'id_agen']))
                 <a href="{{ route('admin.distributions.index') }}" class="btn btn-outline-secondary">Reset</a>
@@ -84,7 +84,7 @@
 <div class="custom-card">
     <h4 class="card-title mb-3">Daftar Penyaluran &amp; Surat Jalan</h4>
 
-    <div class="table-responsive">
+    <div class="table-responsive overflow-x-auto">
         <table class="custom-table align-middle">
             <thead>
                 <tr>
@@ -96,7 +96,6 @@
                     <th>Supir &amp; Plat</th>
                     <th>Tanggal</th>
                     <th>Status</th>
-                    <th>Integritas HMAC</th>
                     <th class="text-end">Aksi</th>
                 </tr>
             </thead>
@@ -105,7 +104,7 @@
                     <tr>
                         <td>{{ $distributions->firstItem() + $index }}</td>
                         <td>
-                            <a href="{{ route('admin.traceability.track', $dist->kode_distribusi) }}" class="fw-bold font-monospace text-decoration-none text-primary">
+                            <a href="{{ route('admin.distributions.show', $dist->id_distribusi) }}" class="fw-bold font-monospace text-decoration-none text-primary">
                                 {{ $dist->kode_distribusi }}
                             </a>
                         </td>
@@ -116,12 +115,12 @@
                         <td>
                             <span class="badge bg-light text-dark border font-monospace">{{ $dist->batchBeras->kode_batch ?? '-' }}</span>
                         </td>
-                        <td class="fw-bold">{{ number_format($dist->jumlah_kg, 0, ',', '.') }} kg</td>
+                        <td class="fw-bold text-nowrap">{{ number_format($dist->jumlah_kg, 0, ',', '.') }} kg</td>
                         <td>
                             <div class="fw-medium">{{ $dist->nama_supir ?? '-' }}</div>
                             <span class="badge bg-secondary-subtle text-secondary border">{{ $dist->plat_kendaraan ?? '-' }}</span>
                         </td>
-                        <td>{{ $dist->tanggal_distribusi ? $dist->tanggal_distribusi->translatedFormat('d M Y') : '-' }}</td>
+                        <td class="text-nowrap">{{ $dist->tanggal_distribusi ? $dist->tanggal_distribusi->translatedFormat('d M Y') : '-' }}</td>
                         <td>
                             @if($dist->status === 'Diterima')
                                 <span class="badge bg-success-subtle text-success border border-success-subtle">Diterima</span>
@@ -133,22 +132,17 @@
                                 <span class="badge bg-danger-subtle text-danger border border-danger-subtle">{{ $dist->status }}</span>
                             @endif
                         </td>
-                        <td>
-                            @if($dist->isIntegrityValid())
-                                <span class="badge bg-success text-white"><i class="bi bi-shield-check me-1"></i>Valid</span>
-                            @else
-                                <span class="badge bg-danger text-white"><i class="bi bi-shield-slash me-1"></i>Tidak valid (diduga berubah)</span>
-                            @endif
-                        </td>
-                        <td class="text-end">
+                        <td class="text-end text-nowrap">
                             <div class="btn-group btn-group-sm">
                                 <a href="{{ route('admin.distributions.show', $dist->id_distribusi) }}" class="btn btn-outline-primary" title="Detail"><i class="bi bi-eye"></i></a>
-                                <a href="{{ route('admin.traceability.track', $dist->kode_distribusi) }}" class="btn btn-outline-info" title="Lacak"><i class="bi bi-diagram-3"></i></a>
+                                @if(auth()->user()->memilikiHakAkses('admin.traceability'))
+                                    <a href="{{ route('admin.traceability.track', $dist->kode_distribusi) }}" class="btn btn-outline-info" title="Lacak"><i class="bi bi-diagram-3"></i></a>
+                                @endif
                                 <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#statusModal-{{ $dist->id_distribusi }}" title="Ubah Status"><i class="bi bi-pencil-square"></i></button>
                             </div>
 
                             <div class="modal fade text-start" id="statusModal-{{ $dist->id_distribusi }}" tabindex="-1">
-                                <div class="modal-dialog">
+                                <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
                                     <div class="modal-content">
                                         <form action="{{ route('admin.distributions.status', $dist->id_distribusi) }}" method="POST">
                                             @csrf
@@ -158,7 +152,7 @@
                                             </div>
                                             <div class="modal-body">
                                                 <div class="mb-3">
-                                                    <label class="form-label">Status Distribusi</label>
+                                                    <label class="form-label fw-semibold small">Status Distribusi</label>
                                                     <select name="status" class="form-select" required>
                                                         <option value="Dikirim" {{ $dist->status === 'Dikirim' ? 'selected' : '' }}>Dikirim</option>
                                                         <option value="Diterima" {{ $dist->status === 'Diterima' ? 'selected' : '' }}>Diterima</option>
@@ -167,13 +161,13 @@
                                                     </select>
                                                 </div>
                                                 <div class="mb-3">
-                                                    <label class="form-label">Catatan Tambahan</label>
+                                                    <label class="form-label fw-semibold small">Catatan Tambahan</label>
                                                     <textarea name="catatan" class="form-control" rows="2"></textarea>
                                                 </div>
                                             </div>
                                             <div class="modal-footer">
                                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
-                                                <button type="submit" class="btn btn-primary">Simpan &amp; Hitung Ulang HMAC</button>
+                                                <button type="submit" class="btn btn-primary">Simpan Perubahan Status</button>
                                             </div>
                                         </form>
                                     </div>
@@ -183,7 +177,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="10" class="text-center py-4 text-muted">Belum ada data distribusi beras.</td>
+                        <td colspan="9" class="text-center py-4 text-muted">Belum ada data distribusi beras.</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -195,7 +189,7 @@
 
 <!-- Modal Catat Distribusi Baru -->
 <div class="modal fade" id="createDistributionModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <form action="{{ route('admin.distributions.store') }}" method="POST">
                 @csrf
@@ -205,7 +199,7 @@
                 </div>
                 <div class="modal-body">
                     <div class="row g-3">
-                        <div class="col-md-12">
+                        <div class="col-12">
                             <label class="form-label fw-semibold">Pilih Pengajuan Berstatus Disetujui <span class="text-danger">*</span></label>
                             <select name="id_pengajuan" class="form-select" required>
                                 <option value="">-- Pilih Pengajuan Disetujui --</option>
@@ -220,7 +214,7 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-12 col-md-6">
                             <label class="form-label fw-semibold">Pilih Batch Beras Gudang <span class="text-danger">*</span></label>
                             <select name="id_batch" class="form-select" required>
                                 <option value="">-- Pilih Batch Sumber --</option>
@@ -229,23 +223,23 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-12 col-md-6">
                             <label class="form-label fw-semibold">Kuantitas Distribusi (kg) <span class="text-danger">*</span></label>
                             <input type="number" name="jumlah_kg" class="form-control" step="10" min="10" placeholder="Contoh: 1000" required>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-12 col-md-4">
                             <label class="form-label fw-semibold">Tanggal Berangkat <span class="text-danger">*</span></label>
                             <input type="date" name="tanggal_berangkat" class="form-control" value="{{ date('Y-m-d') }}" required>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-12 col-md-4">
                             <label class="form-label fw-semibold">Nama Supir <span class="text-danger">*</span></label>
                             <input type="text" name="nama_supir" class="form-control" required>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-12 col-md-4">
                             <label class="form-label fw-semibold">Plat Kendaraan <span class="text-danger">*</span></label>
                             <input type="text" name="plat_kendaraan" class="form-control" placeholder="DP 8122 AB" required>
                         </div>
-                        <div class="col-md-12">
+                        <div class="col-12">
                             <label class="form-label fw-semibold">Catatan Pengiriman</label>
                             <textarea name="catatan" class="form-control" rows="2"></textarea>
                         </div>
@@ -253,7 +247,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-bulog-navy">Simpan &amp; Tandatangani HMAC</button>
+                    <button type="submit" class="btn btn-bulog-navy"><i class="bi bi-save me-1"></i> Simpan Pengiriman</button>
                 </div>
             </form>
         </div>

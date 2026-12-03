@@ -9,7 +9,7 @@
     <div class="col-lg-5">
         <div class="custom-card h-100">
             <h4 class="card-title text-primary mb-3">Kuota Disetujui</h4>
-            <div class="table-responsive">
+            <div class="table-responsive overflow-x-auto">
                 <table class="table table-hover align-middle custom-table">
                     <thead class="table-light">
                         <tr>
@@ -49,7 +49,7 @@
     <div class="col-lg-7">
         <div class="custom-card h-100">
             <h4 class="card-title text-primary mb-3">Riwayat Distribusi</h4>
-            <div class="table-responsive">
+            <div class="table-responsive overflow-x-auto">
                 <table class="table table-hover align-middle custom-table">
                     <thead class="table-light">
                         <tr>

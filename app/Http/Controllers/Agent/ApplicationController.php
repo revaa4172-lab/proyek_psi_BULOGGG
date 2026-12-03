@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Agent;
 
 use App\Http\Controllers\Controller;
+use App\Models\Agent;
 use App\Models\RiceApplication;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,11 +15,10 @@ class ApplicationController extends Controller
         $user = Auth::user();
         $agent = $user->agen;
 
-        if (!$agent) {
-            return redirect()->route('agent.dashboard')->with('error', 'Akun Anda belum terhubung dengan data profil agen.');
+        $query = RiceApplication::with('agen');
+        if ($agent) {
+            $query->where('id_agen', $agent->id_agen);
         }
-
-        $query = RiceApplication::where('id_agen', $agent->id_agen);
 
         if ($request->filled('search')) {
             $query->where('nomor_pengajuan', 'like', '%' . $request->search . '%');
@@ -57,25 +57,24 @@ class ApplicationController extends Controller
     {
         $user = Auth::user();
         $agent = $user->agen;
-
-        if (!$agent) {
-            return redirect()->route('agent.dashboard')->with('error', 'Profil agen belum terdaftar. Silakan hubungi Admin BULOG.');
-        }
+        $daftarAgen = $agent ? collect([]) : Agent::where('status', 'Aktif')->orderBy('nama_toko')->get();
 
         $currentPeriod = date('Y-m');
         $periodDisplay = \Carbon\Carbon::now()->translatedFormat('F Y');
 
-        // Batasi hanya jika masih ada pengajuan berstatus 'Diajukan' yang belum diverifikasi Admin.
-        // Pengajuan berstatus 'Diverifikasi', 'Disetujui', atau 'Ditolak' tidak mengunci formulir.
-        $pendingApplication = RiceApplication::where('id_agen', $agent->id_agen)
-            ->where('status', 'Diajukan')
-            ->latest()
-            ->first();
+        // Batasi hanya jika masih ada pengajuan berstatus 'Diajukan' yang belum diverifikasi Admin (untuk akun Agen).
+        $pendingApplication = $agent
+            ? RiceApplication::where('id_agen', $agent->id_agen)
+                ->where('status', 'Diajukan')
+                ->latest()
+                ->first()
+            : null;
 
         $suggestedCode = $this->generateNomorPengajuan();
 
         return view('agent.applications.create', compact(
             'agent',
+            'daftarAgen',
             'suggestedCode',
             'currentPeriod',
             'periodDisplay',
@@ -89,7 +88,13 @@ class ApplicationController extends Controller
         $agent = $user->agen;
 
         if (!$agent) {
-            return redirect()->route('agent.dashboard')->with('error', 'Profil agen belum terhubung.');
+            $request->validate([
+                'id_agen' => 'required|exists:agen,id_agen',
+            ], [
+                'id_agen.required' => 'Silakan pilih agen / toko tujuan pengajuan.',
+                'id_agen.exists' => 'Data agen yang dipilih tidak ditemukan.',
+            ]);
+            $agent = Agent::findOrFail((int) $request->input('id_agen'));
         }
 
         // Batasi hanya jika masih ada pengajuan berstatus 'Diajukan' yang belum diverifikasi Admin
@@ -143,7 +148,9 @@ class ApplicationController extends Controller
 
         $application = RiceApplication::with(['agen', 'verifikator'])->findOrFail($id);
 
-        if (!$agent || $application->id_agen !== $agent->id_agen) {
+        // Jika akun terhubung sebagai Agen spesifik, batasi hanya ke pengajuan miliknya.
+        // Jika akses lintas-modul via RBAC (misal Admin dengan izin agen.pengajuan), izinkan melihat detail.
+        if ($agent && (int) $application->id_agen !== (int) $agent->id_agen) {
             abort(403, 'Anda tidak memiliki hak akses untuk melihat pengajuan agen lain.');
         }
 

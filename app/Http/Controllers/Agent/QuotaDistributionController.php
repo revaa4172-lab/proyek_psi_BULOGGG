@@ -14,18 +14,17 @@ class QuotaDistributionController extends Controller
         $user = Auth::user();
         $agent = $user->agen;
 
-        if (!$agent) {
-            return redirect()->route('agent.dashboard')->with('error', 'Profil agen belum terhubung.');
+        $appQuery = RiceApplication::with('agen')->orderBy('created_at', 'desc');
+        $distQuery = Distribution::with(['batchBeras', 'penerimaan', 'dokumentasi', 'csat', 'agen'])
+            ->orderBy('tanggal_distribusi', 'desc');
+
+        if ($agent) {
+            $appQuery->where('id_agen', $agent->id_agen);
+            $distQuery->where('id_agen', $agent->id_agen);
         }
 
-        $applications = RiceApplication::where('id_agen', $agent->id_agen)
-            ->orderBy('created_at', 'desc')
-            ->get();
-
-        $distributions = Distribution::with(['batchBeras', 'penerimaan', 'dokumentasi', 'csat'])
-            ->where('id_agen', $agent->id_agen)
-            ->orderBy('tanggal_distribusi', 'desc')
-            ->get();
+        $applications = $appQuery->get();
+        $distributions = $distQuery->get();
 
         return view('agent.distribution.index', compact('agent', 'applications', 'distributions'));
     }

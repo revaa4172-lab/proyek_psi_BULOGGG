@@ -45,13 +45,9 @@
             </div>
 
             <div class="d-flex justify-content-center gap-2 flex-wrap">
-                @if(auth()->check() && auth()->user()->isAdmin())
-                    <a href="{{ route('admin.dashboard') }}" class="btn btn-primary px-4">
-                        <i class="bi bi-house-door me-1"></i> Kembali ke Dashboard Admin
-                    </a>
-                @elseif(auth()->check() && auth()->user()->isAgent())
-                    <a href="{{ route('agent.dashboard') }}" class="btn btn-primary px-4">
-                        <i class="bi bi-house-door me-1"></i> Kembali ke Dashboard Agen
+                @if(auth()->check())
+                    <a href="{{ route(auth()->user()->routeTujuanUtama()) }}" class="btn btn-primary px-4">
+                        <i class="bi bi-house-door me-1"></i> Kembali ke Halaman Utama
                     </a>
                 @else
                     <a href="{{ route('login') }}" class="btn btn-primary px-4">

@@ -24,19 +24,22 @@ class ReceiptController extends Controller
     public function index()
     {
         $agent = Auth::user()->agen;
-        if (!$agent) {
-            return redirect()->route('agent.dashboard')->with('error', 'Profil agen tidak ditemukan.');
+
+        $distQuery = Distribution::with(['batchBeras', 'pengajuan', 'penerimaan', 'dokumentasi', 'csat', 'agen'])
+            ->orderBy('created_at', 'desc');
+        $receiptQuery = Receipt::query();
+
+        if ($agent) {
+            $distQuery->where('id_agen', $agent->id_agen);
+            $receiptQuery->where('id_agen', $agent->id_agen);
         }
 
-        $allDistributions = Distribution::with(['batchBeras', 'pengajuan', 'penerimaan', 'dokumentasi', 'csat'])
-            ->where('id_agen', $agent->id_agen)
-            ->orderBy('created_at', 'desc')
-            ->get();
+        $allDistributions = $distQuery->get();
 
         $pendingReceipts = $allDistributions->filter(fn ($item) => $item->status === 'Dikirim');
         $completedReceipts = $allDistributions->filter(fn ($item) => in_array($item->status, ['Diterima', 'Diterima sebagian']));
 
-        $totalReceivedKg = (float) Receipt::where('id_agen', $agent->id_agen)->sum('jumlah_diterima');
+        $totalReceivedKg = (float) $receiptQuery->sum('jumlah_diterima');
 
         return view('agent.receipts.index', compact(
             'agent',
@@ -49,9 +52,11 @@ class ReceiptController extends Controller
     public function show($distributionId)
     {
         $agent = Auth::user()->agen;
-        $distribution = Distribution::with(['batchBeras', 'pengajuan', 'penerimaan', 'dokumentasi', 'csat', 'petugas', 'agen'])
-            ->where('id_agen', $agent->id_agen)
-            ->findOrFail($distributionId);
+        $query = Distribution::with(['batchBeras', 'pengajuan', 'penerimaan', 'dokumentasi', 'csat', 'petugas', 'agen']);
+        if ($agent) {
+            $query->where('id_agen', $agent->id_agen);
+        }
+        $distribution = $query->findOrFail($distributionId);
 
         $audit = $this->integrityService->auditTraceabilityChain($distribution);
 
@@ -66,9 +71,12 @@ class ReceiptController extends Controller
     public function confirm(Request $request, $distributionId)
     {
         $agent = Auth::user()->agen;
-        $distribution = Distribution::with(['penerimaan', 'dokumentasi', 'csat'])
-            ->where('id_agen', $agent->id_agen)
-            ->findOrFail($distributionId);
+        $query = Distribution::with(['penerimaan', 'dokumentasi', 'csat']);
+        if ($agent) {
+            $query->where('id_agen', $agent->id_agen);
+        }
+        $distribution = $query->findOrFail($distributionId);
+        $targetIdAgen = $agent ? $agent->id_agen : $distribution->id_agen;
 
         if (in_array($distribution->status, ['Diterima', 'Diterima sebagian']) && $distribution->penerimaan) {
             return redirect()->route('agent.receipts.index')
@@ -122,12 +130,12 @@ class ReceiptController extends Controller
             (int) $validated['skor_kemudahan']
         );
 
-        DB::transaction(function () use ($validated, $distribution, $agent, $pathBukti, $tipeMedia, $skorRataRata) {
+        DB::transaction(function () use ($validated, $distribution, $targetIdAgen, $pathBukti, $tipeMedia, $skorRataRata) {
             // 1. Simpan Dokumentasi Pesanan terlebih dahulu
             DokumentasiPesanan::updateOrCreate(
                 ['id_distribusi' => $distribution->id_distribusi],
                 [
-                    'id_agen' => $agent->id_agen,
+                    'id_agen' => $targetIdAgen,
                     'file_bukti' => $pathBukti,
                     'tipe_media' => $tipeMedia,
                     'keterangan_dokumentasi' => $validated['keterangan_dokumentasi'],
@@ -139,7 +147,7 @@ class ReceiptController extends Controller
             CsatQuestionnaire::updateOrCreate(
                 ['id_distribusi' => $distribution->id_distribusi],
                 [
-                    'id_agen' => $agent->id_agen,
+                    'id_agen' => $targetIdAgen,
                     'skor_ketepatan_waktu' => (int) $validated['skor_ketepatan_waktu'],
                     'skor_kesesuaian_jumlah' => (int) $validated['skor_kesesuaian_jumlah'],
                     'skor_kondisi_beras' => (int) $validated['skor_kondisi_beras'],
@@ -154,7 +162,7 @@ class ReceiptController extends Controller
             $penerimaan = Receipt::updateOrCreate(
                 ['id_distribusi' => $distribution->id_distribusi],
                 [
-                    'id_agen' => $agent->id_agen,
+                    'id_agen' => $targetIdAgen,
                     'id_pengonfirmasi' => Auth::id(),
                     'tanggal_terima' => $validated['tanggal_terima'],
                     'jumlah_diterima' => (float) $validated['jumlah_diterima'],
@@ -173,7 +181,7 @@ class ReceiptController extends Controller
 
         return redirect()->route('agent.receipts.index')->with(
             'success',
-            "Konfirmasi pesanan {$distribution->kode_distribusi} berhasil diselesaikan! Dokumentasi pesanan, penilaian CSAT (" . number_format($skorRataRata, 2, ',', '.') . "/5,00), dan tanda tangan HMAC-SHA256 telah tersimpan."
+            "Konfirmasi pesanan {$distribution->kode_distribusi} berhasil diselesaikan! Dokumentasi pesanan dan penilaian CSAT (" . number_format($skorRataRata, 2, ',', '.') . "/5,00) telah tersimpan."
         );
     }
 }

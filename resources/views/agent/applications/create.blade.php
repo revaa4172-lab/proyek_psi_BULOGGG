@@ -29,6 +29,23 @@
 
             <form action="{{ route('agent.applications.store') }}" method="POST">
                 @csrf
+                @if(!$agent && isset($daftarAgen))
+                    <div class="mb-3">
+                        <label for="idAgenSelect" class="form-label small fw-bold">Pilih Agen / Toko Resmi <span class="text-danger">*</span></label>
+                        <select name="id_agen" id="idAgenSelect" class="form-select @error('id_agen') is-invalid @enderror" required>
+                            <option value="">-- Pilih Toko Agen --</option>
+                            @foreach($daftarAgen as $itemAgen)
+                                <option value="{{ $itemAgen->id_agen }}" {{ (string) old('id_agen') === (string) $itemAgen->id_agen ? 'selected' : '' }}>
+                                    {{ $itemAgen->nama_toko }} ({{ $itemAgen->kode_agen }})
+                                </option>
+                            @endforeach
+                        </select>
+                        <small class="text-muted" style="font-size: 11px;">Mode akses lintas-modul RBAC: pilih toko agen yang akan diajukan.</small>
+                        @error('id_agen')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                @endif
                 <div class="row g-3 mb-3">
                     <div class="col-md-6">
                         <label class="form-label small fw-bold">Nomor Pengajuan</label>

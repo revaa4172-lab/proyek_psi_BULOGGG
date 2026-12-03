@@ -2,7 +2,7 @@
 
 @section('title', 'Evaluasi CSAT & Pemantauan Penerimaan')
 @section('page_title', 'Evaluasi CSAT & Pemantauan Penerimaan')
-@section('page_subtitle', 'Analisis kepuasan mitra agen, pratinjau bukti dokumentasi foto/video penerimaan, dan unduh laporan resmi PDF')
+@section('page_subtitle', 'Rincian perhitungan skor CSAT, interpretasi tingkat kepuasan, dokumentasi foto/video, dan unduh laporan PDF resmi')
 
 @section('header_actions')
 <a href="{{ route('admin.csat.pdf', request()->only(['id_agen', 'tanggal_mulai', 'tanggal_selesai'])) }}" class="btn btn-danger shadow-sm">
@@ -13,11 +13,11 @@
 @section('content')
 <!-- Kartu Statistik CSAT -->
 <div class="row g-3 mb-4">
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-12 col-sm-6 col-xl-3">
         <div class="stat-box">
             <div>
                 <div class="stat-label">Indeks CSAT Kepuasan</div>
-                <div class="stat-sub">Persentase skor &ge; 4 bintang</div>
+                <div class="stat-sub">Predikat: <strong>{{ $interpretasi['kategori'] }}</strong></div>
                 <div class="stat-value text-success">{{ number_format($csatPercentage, 1, ',', '.') }}%</div>
             </div>
             <div class="stat-icon-wrapper" style="background: #dcfce7; color: #16a34a;">
@@ -25,7 +25,7 @@
             </div>
         </div>
     </div>
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-12 col-sm-6 col-xl-3">
         <div class="stat-box">
             <div>
                 <div class="stat-label">Rata-rata Skor Bintang</div>
@@ -37,11 +37,11 @@
             </div>
         </div>
     </div>
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-12 col-sm-6 col-xl-3">
         <div class="stat-box">
             <div>
-                <div class="stat-label">Total Evaluasi Masuk</div>
-                <div class="stat-sub">Terverifikasi dokumentasi</div>
+                <div class="stat-label">Total Responden (N)</div>
+                <div class="stat-sub">{{ $totalItems }} total item penilaian</div>
                 <div class="stat-value text-primary">{{ $totalResponses }}</div>
             </div>
             <div class="stat-icon-wrapper" style="background: #e0f2fe; color: #0284c7;">
@@ -49,12 +49,12 @@
             </div>
         </div>
     </div>
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-12 col-sm-6 col-xl-3">
         <div class="stat-box">
             <div>
-                <div class="stat-label">Mitra Puas (&ge; 4,0)</div>
-                <div class="stat-sub">Dari {{ $totalResponses }} pesanan</div>
-                <div class="stat-value text-info">{{ $star5Count + $star4Count }}</div>
+                <div class="stat-label">Item Puas (Skor &ge; 4)</div>
+                <div class="stat-sub">Dari {{ $totalItems }} item evaluasi</div>
+                <div class="stat-value text-info">{{ $satisfiedCount }}</div>
             </div>
             <div class="stat-icon-wrapper" style="background: #e0e7ff; color: #4f46e5;">
                 <i class="bi bi-shield-check"></i>
@@ -63,15 +63,137 @@
     </div>
 </div>
 
+<!-- Rincian Perhitungan Transparan & Deskripsi Indikator CSAT -->
+<div class="custom-card mb-4 border-start border-primary border-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h4 class="card-title mb-1"><i class="bi bi-calculator-fill text-primary me-2"></i>Rincian Perhitungan &amp; Interpretasi Skor CSAT</h4>
+            <p class="card-subtitle mb-0">Transparansi rumus perhitungan <em>Customer Satisfaction Score</em> (CSAT) berdasarkan data aktual kuesioner agen</p>
+        </div>
+        <span class="badge {{ $interpretasi['badge_class'] }} px-3 py-2 fs-6">
+            Kategori Aktual: {{ $interpretasi['kategori'] }} ({{ number_format($csatPercentage, 1, ',', '.') }}%)
+        </span>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <!-- Rumus 1: Rata-Rata Skor Bintang -->
+        <div class="col-12 col-lg-6">
+            <div class="p-3 bg-light rounded-3 border h-100">
+                <div class="fw-bold text-dark mb-2"><i class="bi bi-star-half text-warning me-1"></i> 1. Rumus Rata-Rata Skor Bintang (Skala 1–5)</div>
+                <div class="small text-muted mb-2">
+                    Setiap responden menilai 4 indikator layanan pada skala 1–5. Skor rata-rata per responden dan keseluruhan dihitung sebagai:
+                </div>
+                <div class="p-2 bg-white rounded border font-monospace small mb-2">
+                    <div>Skor Responden = (S<sub>waktu</sub> + S<sub>jumlah</sub> + S<sub>kondisi</sub> + S<sub>kemudahan</sub>) / 4</div>
+                    <div>Rata-Rata Keseluruhan = &Sigma;(Skor Responden) / N</div>
+                </div>
+                <div class="small text-dark">
+                    <strong>Perhitungan Aktual Database:</strong><br>
+                    Jumlah Responden (N) = <strong>{{ $totalResponses }}</strong><br>
+                    &Sigma;(Skor Responden) = <strong>{{ number_format($sumRataRata, 2, ',', '.') }}</strong><br>
+                    Rata-Rata Skor =
+                    @if($totalResponses > 0)
+                        <code>{{ number_format($sumRataRata, 2, ',', '.') }} / {{ $totalResponses }}</code> =
+                        <strong class="text-primary">{{ number_format($overallAverage, 2, ',', '.') }} / 5,00</strong>
+                    @else
+                        <strong>0,00 / 5,00</strong>
+                    @endif
+                </div>
+            </div>
+        </div>
+
+        <!-- Rumus 2: Persentase Kepuasan CSAT -->
+        <div class="col-12 col-lg-6">
+            <div class="p-3 bg-light rounded-3 border h-100">
+                <div class="fw-bold text-dark mb-2"><i class="bi bi-percent text-success me-1"></i> 2. Rumus Persentase Tingkat Kepuasan (CSAT %)</div>
+                <div class="small text-muted mb-2">
+                    CSAT mengukur proporsi penilaian positif (skor <strong>4 = Puas</strong> dan <strong>5 = Sangat Puas</strong>) terhadap seluruh item evaluasi (N &times; 4 aspek):
+                </div>
+                <div class="p-2 bg-white rounded border font-monospace small mb-2">
+                    CSAT (%) = (Jumlah Item Skor &ge; 4 / Total Item Penilaian) &times; 100%
+                </div>
+                <div class="small text-dark">
+                    <strong>Perhitungan Aktual Database:</strong><br>
+                    Total Item Penilaian = <code>{{ $totalResponses }} responden &times; 4 aspek</code> = <strong>{{ $totalItems }} item</strong><br>
+                    Jumlah Item Puas (Skor 4 &amp; 5) = <strong>{{ $satisfiedCount }} item</strong><br>
+                    Indeks CSAT =
+                    @if($totalItems > 0)
+                        <code>({{ $satisfiedCount }} / {{ $totalItems }}) &times; 100%</code> =
+                        <strong class="text-success">{{ number_format($csatPercentage, 1, ',', '.') }}%</strong>
+                    @else
+                        <strong>0,0%</strong>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deskripsi Indikator & Interpretasi Hasil -->
+    <div class="row g-3">
+        <div class="col-12 col-lg-6">
+            <div class="p-3 bg-white rounded-3 border h-100">
+                <h6 class="fw-bold text-dark mb-2"><i class="bi bi-list-check text-primary me-1"></i> Penjelasan 4 Indikator &amp; Skala Penilaian CSAT</h6>
+                <ul class="small text-secondary mb-2 ps-3">
+                    <li class="mb-1"><strong>Ketepatan Waktu Pengiriman:</strong> Kesesuaian kedatangan armada pengangkut beras dengan jadwal yang ditetapkan.</li>
+                    <li class="mb-1"><strong>Kesesuaian Jumlah Beras:</strong> Akurasi kuantitas fisik (karung/kg) yang diterima dibandingkan surat jalan distribusi.</li>
+                    <li class="mb-1"><strong>Kondisi / Kualitas Beras:</strong> Keutuhan kemasan karung, kebersihan, segel, serta mutu bulir beras SPHP.</li>
+                    <li class="mb-1"><strong>Kemudahan Proses Distribusi:</strong> Kelancaran koordinasi, sikap pelayanan petugas/supir, dan kemudahan serah terima.</li>
+                </ul>
+                <div class="small bg-light p-2 rounded border">
+                    <strong>Skala Bintang:</strong>
+                    <span class="badge bg-danger-subtle text-danger border">1: Sangat Tidak Puas</span>
+                    <span class="badge bg-warning-subtle text-warning-emphasis border">2: Tidak Puas</span>
+                    <span class="badge bg-secondary-subtle text-secondary border">3: Cukup Puas</span>
+                    <span class="badge bg-primary-subtle text-primary border">4: Puas</span>
+                    <span class="badge bg-success-subtle text-success border">5: Sangat Puas</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div class="p-3 bg-white rounded-3 border h-100">
+                <h6 class="fw-bold text-dark mb-2"><i class="bi bi-journal-check text-success me-1"></i> Tabel Interpretasi Persentase Kepuasan CSAT</h6>
+                <div class="table-responsive overflow-x-auto">
+                    <table class="table table-sm table-bordered mb-2 small align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Rentang CSAT</th>
+                                <th>Predikat</th>
+                                <th>Interpretasi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($tabelInterpretasi as $ti)
+                                <tr class="{{ $interpretasi['kategori'] === $ti['kategori'] ? 'table-success fw-semibold' : '' }}">
+                                    <td class="text-nowrap font-monospace">{{ $ti['rentang'] }}</td>
+                                    <td class="text-nowrap">{{ $ti['kategori'] }}</td>
+                                    <td>{{ $ti['makna'] }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                <div class="small p-2 rounded bg-success-subtle text-dark border border-success-subtle">
+                    <strong>Kesimpulan Aktual:</strong> {{ $interpretasi['deskripsi'] }}
+                    @if($aspekTertinggi && $aspekTerendah)
+                        Aspek tertinggi saat ini adalah <strong>{{ $aspekTertinggi['nama'] }}</strong> ({{ number_format($aspekTertinggi['avg'], 2, ',', '.') }}/5,00),
+                        sedangkan aspek yang perlu dijaga/ditingkatkan adalah <strong>{{ $aspekTerendah['nama'] }}</strong> ({{ number_format($aspekTerendah['avg'], 2, ',', '.') }}/5,00).
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Rincian Dimensi & Distribusi Rating -->
 <div class="row g-4 mb-4">
-    <div class="col-lg-7">
+    <div class="col-12 col-lg-7">
         <div class="custom-card h-100">
             <h4 class="card-title mb-3"><i class="bi bi-bar-chart-line text-primary me-2"></i>Rata-Rata Skor per Aspek Layanan</h4>
             <div class="mb-3">
                 <div class="d-flex justify-content-between mb-1 small">
                     <span class="fw-semibold text-dark">1. Ketepatan Waktu Pengiriman</span>
-                    <span class="fw-bold text-primary">{{ number_format($avgTimeliness, 2, ',', '.') }} / 5,00</span>
+                    <span class="fw-bold text-primary">{{ number_format($avgTimeliness, 2, ',', '.') }} / 5,00 ({{ $satisfiedPerAspek['waktu'] }}/{{ $totalResponses }} puas)</span>
                 </div>
                 <div class="progress" style="height: 10px;">
                     <div class="progress-bar bg-primary" style="width: {{ ($avgTimeliness / 5) * 100 }}%"></div>
@@ -80,7 +202,7 @@
             <div class="mb-3">
                 <div class="d-flex justify-content-between mb-1 small">
                     <span class="fw-semibold text-dark">2. Kesesuaian Jumlah Beras</span>
-                    <span class="fw-bold text-success">{{ number_format($avgQuantity, 2, ',', '.') }} / 5,00</span>
+                    <span class="fw-bold text-success">{{ number_format($avgQuantity, 2, ',', '.') }} / 5,00 ({{ $satisfiedPerAspek['jumlah'] }}/{{ $totalResponses }} puas)</span>
                 </div>
                 <div class="progress" style="height: 10px;">
                     <div class="progress-bar bg-success" style="width: {{ ($avgQuantity / 5) * 100 }}%"></div>
@@ -89,7 +211,7 @@
             <div class="mb-3">
                 <div class="d-flex justify-content-between mb-1 small">
                     <span class="fw-semibold text-dark">3. Kondisi / Kualitas Beras</span>
-                    <span class="fw-bold text-info">{{ number_format($avgQuality, 2, ',', '.') }} / 5,00</span>
+                    <span class="fw-bold text-info">{{ number_format($avgQuality, 2, ',', '.') }} / 5,00 ({{ $satisfiedPerAspek['kondisi'] }}/{{ $totalResponses }} puas)</span>
                 </div>
                 <div class="progress" style="height: 10px;">
                     <div class="progress-bar bg-info" style="width: {{ ($avgQuality / 5) * 100 }}%"></div>
@@ -98,7 +220,7 @@
             <div class="mb-0">
                 <div class="d-flex justify-content-between mb-1 small">
                     <span class="fw-semibold text-dark">4. Kemudahan Proses Distribusi</span>
-                    <span class="fw-bold text-warning">{{ number_format($avgEase, 2, ',', '.') }} / 5,00</span>
+                    <span class="fw-bold text-warning">{{ number_format($avgEase, 2, ',', '.') }} / 5,00 ({{ $satisfiedPerAspek['kemudahan'] }}/{{ $totalResponses }} puas)</span>
                 </div>
                 <div class="progress" style="height: 10px;">
                     <div class="progress-bar bg-warning" style="width: {{ ($avgEase / 5) * 100 }}%"></div>
@@ -107,7 +229,7 @@
         </div>
     </div>
 
-    <div class="col-lg-5">
+    <div class="col-12 col-lg-5">
         <div class="custom-card h-100">
             <h4 class="card-title mb-3"><i class="bi bi-pie-chart text-primary me-2"></i>Distribusi Rating Bintang</h4>
             @php
@@ -129,7 +251,7 @@
             @endforeach
 
             <div class="p-2 bg-light rounded small text-muted mt-3 border">
-                <i class="bi bi-info-circle me-1 text-primary"></i> Nilai CSAT tidak memengaruhi perhitungan peringkat ROC maupun rekomendasi kuota MOORA.
+                <i class="bi bi-info-circle me-1 text-primary"></i> Nilai CSAT bersifat independen dan tidak memengaruhi perhitungan peringkat ROC maupun rekomendasi kuota MOORA.
             </div>
         </div>
     </div>
@@ -138,15 +260,15 @@
 <!-- Filter Rentang Tanggal & Nama Agen -->
 <div class="custom-card mb-4">
     <form method="GET" action="{{ route('admin.csat.index') }}" class="row g-2 align-items-end">
-        <div class="col-md-3">
+        <div class="col-12 col-sm-6 col-md-3">
             <label class="form-label small fw-bold">Tanggal Mulai</label>
             <input type="date" name="tanggal_mulai" class="form-control form-control-sm" value="{{ request('tanggal_mulai') }}">
         </div>
-        <div class="col-md-3">
+        <div class="col-12 col-sm-6 col-md-3">
             <label class="form-label small fw-bold">Tanggal Selesai</label>
             <input type="date" name="tanggal_selesai" class="form-control form-control-sm" value="{{ request('tanggal_selesai') }}">
         </div>
-        <div class="col-md-3">
+        <div class="col-12 col-sm-6 col-md-3">
             <label class="form-label small fw-bold">Nama Agen / Toko</label>
             <select name="id_agen" class="form-select form-select-sm">
                 <option value="">Semua Agen Resmi</option>
@@ -157,7 +279,7 @@
                 @endforeach
             </select>
         </div>
-        <div class="col-md-3 d-flex gap-2">
+        <div class="col-12 col-sm-6 col-md-3 d-flex gap-2">
             <button type="submit" class="btn btn-sm btn-bulog-primary flex-grow-1">
                 <i class="bi bi-funnel me-1"></i> Terapkan Filter
             </button>
@@ -180,7 +302,7 @@
         </a>
     </div>
 
-    <div class="table-responsive">
+    <div class="table-responsive overflow-x-auto">
         <table class="table table-hover align-middle custom-table">
             <thead>
                 <tr>
@@ -202,9 +324,13 @@
                     <tr>
                         <td>
                             @if($dist)
-                                <a href="{{ route('admin.traceability.track', $dist->kode_distribusi) }}" class="fw-bold font-monospace text-primary text-decoration-none">
-                                    {{ $dist->kode_distribusi }}
-                                </a>
+                                @if(auth()->user()->memilikiHakAkses('admin.traceability'))
+                                    <a href="{{ route('admin.traceability.track', $dist->kode_distribusi) }}" class="fw-bold font-monospace text-primary text-decoration-none">
+                                        {{ $dist->kode_distribusi }}
+                                    </a>
+                                @else
+                                    <span class="fw-bold font-monospace text-primary">{{ $dist->kode_distribusi }}</span>
+                                @endif
                                 <div class="small text-muted">{{ $dist->batchBeras->kode_batch ?? '-' }} &bull; {{ number_format($dist->jumlah_kg, 0, ',', '.') }} kg</div>
                             @else
                                 -
@@ -239,7 +365,7 @@
                                 <span class="badge bg-light text-muted border">Tidak ada media</span>
                             @endif
                         </td>
-                        <td class="small" style="max-width: 220px;">
+                        <td class="small" style="min-width: 180px; max-width: 240px;">
                             {{ $dok->keterangan_dokumentasi ?? '-' }}
                         </td>
                         <td>
@@ -253,11 +379,11 @@
                                 @endfor
                                 <strong class="text-dark ms-1">{{ number_format($c->skor_rata_rata, 2, ',', '.') }}</strong>
                             </div>
-                            <div class="small text-muted mt-1" style="font-size: 11px;">
+                            <div class="small text-muted mt-1 text-nowrap" style="font-size: 11px;">
                                 W:{{ $c->skor_ketepatan_waktu }} &bull; J:{{ $c->skor_kesesuaian_jumlah }} &bull; K:{{ $c->skor_kondisi_beras }} &bull; M:{{ $c->skor_kemudahan }}
                             </div>
                         </td>
-                        <td class="small fst-italic text-secondary" style="max-width: 220px;">
+                        <td class="small fst-italic text-secondary" style="min-width: 160px; max-width: 220px;">
                             "{{ $c->ulasan ?: 'Tidak ada ulasan tambahan.' }}"
                         </td>
                         <td class="small text-nowrap">
@@ -267,10 +393,9 @@
                         </td>
                     </tr>
 
-                    <!-- Modal Popup Perbesar Foto / Putar Video -->
                     @if($dok)
                     <div class="modal fade" id="modalMedia{{ $c->id_csat }}" tabindex="-1" aria-hidden="true">
-                        <div class="modal-dialog modal-lg modal-dialog-centered">
+                        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
                             <div class="modal-content">
                                 <div class="modal-header">
                                     <h5 class="modal-title fw-bold">
@@ -280,9 +405,9 @@
                                 </div>
                                 <div class="modal-body text-center bg-light">
                                     @if($dok->tipe_media === 'foto')
-                                        <img src="{{ $dok->url_bukti }}" alt="Foto Dokumentasi" class="img-fluid rounded shadow-sm" style="max-height: 70vh;">
+                                        <img src="{{ $dok->url_bukti }}" alt="Foto Dokumentasi" class="img-fluid rounded shadow-sm" style="max-height: 65vh;">
                                     @else
-                                        <video controls class="w-100 rounded shadow-sm" style="max-height: 70vh;">
+                                        <video controls class="w-100 rounded shadow-sm" style="max-height: 65vh;">
                                             <source src="{{ $dok->url_bukti }}" type="video/mp4">
                                             Browser Anda tidak mendukung pemutaran video MP4.
                                         </video>

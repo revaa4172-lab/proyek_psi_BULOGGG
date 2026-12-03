@@ -7,7 +7,7 @@
 @section('content')
 <div class="custom-card mb-4">
     <label class="form-label fw-bold text-dark mb-2"><i class="bi bi-search me-1 text-primary"></i> Cari Kode Distribusi atau Batch Beras</label>
-    <form action="{{ route('agent.traceability.index') }}" method="GET" class="d-flex gap-2">
+    <form action="{{ route('agent.traceability.index') }}" method="GET" class="d-flex flex-column flex-sm-row gap-2">
         <input type="text" name="code" class="form-control" placeholder="Masukkan kode distribusi (DST-...) atau kode batch (BTH-...)" value="{{ request('code') }}" required>
         <button type="submit" class="btn btn-bulog-navy px-4">Lacak</button>
     </form>
@@ -15,7 +15,7 @@
 
 <div class="custom-card">
     <h4 class="card-title mb-3">Riwayat Penyaluran ke Toko Anda</h4>
-    <div class="table-responsive">
+    <div class="table-responsive overflow-x-auto">
         <table class="custom-table align-middle">
             <thead>
                 <tr>

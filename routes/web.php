@@ -14,9 +14,7 @@ use App\Http\Controllers\Agent;
 
 Route::get('/', function () {
     if (auth()->check()) {
-        return auth()->user()->isAdmin()
-            ? redirect()->route('admin.dashboard')
-            : redirect()->route('agent.dashboard');
+        return redirect()->route(auth()->user()->routeTujuanUtama());
     }
     return redirect()->route('login');
 });
@@ -70,7 +68,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
         ->middleware('rbac:admin.spk_moora')
         ->name('spk.moora');
     Route::post('/spk/calculate', [Admin\RocMooraController::class, 'calculate'])
-        ->middleware('rbac:admin.spk_moora')
+        ->middleware('rbac:admin.spk_roc|admin.spk_moora|admin.spk_detail')
         ->name('spk.calculate');
     Route::post('/spk/quota/approve', [Admin\RocMooraController::class, 'approveQuota'])
         ->middleware('rbac:admin.spk_moora')
@@ -113,6 +111,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
     Route::middleware('rbac:admin.rbac')->group(function () {
         Route::get('/rbac', [Admin\RbacController::class, 'index'])->name('rbac.index');
         Route::post('/rbac/matriks', [Admin\RbacController::class, 'updateMatrix'])->name('rbac.matrix.update');
+        Route::post('/rbac/toggle-izin', [Admin\RbacController::class, 'togglePermission'])->name('rbac.matrix.toggle');
         Route::post('/rbac/peran/{id}/status', [Admin\RbacController::class, 'toggleRoleStatus'])->name('rbac.role.toggle');
     });
 });

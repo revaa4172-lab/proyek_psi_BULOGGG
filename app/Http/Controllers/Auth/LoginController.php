@@ -13,12 +13,7 @@ class LoginController extends Controller
     public function showLoginForm()
     {
         if (Auth::check()) {
-            $user = Auth::user();
-            if ($user->isAdmin()) {
-                return redirect()->route('admin.dashboard');
-            } elseif ($user->isAgent()) {
-                return redirect()->route('agent.dashboard');
-            }
+            return redirect()->route(Auth::user()->routeTujuanUtama());
         }
 
         return view('auth.login');
@@ -68,16 +63,14 @@ class LoginController extends Controller
 
             RateLimiter::clear($throttleKey);
             $request->session()->regenerate();
+            $user->resetCacheHakAkses();
 
-            if ($user->isAdmin()) {
-                return redirect()->intended(route('admin.dashboard'))
-                    ->with('success', 'Selamat datang kembali, ' . $user->nama_lengkap . '.');
-            } elseif ($user->isAgent()) {
-                return redirect()->intended(route('agent.dashboard'))
-                    ->with('success', 'Selamat datang kembali di Portal Agen, ' . $user->nama_lengkap . '.');
-            }
+            $targetRoute = $user->routeTujuanUtama();
+            $salam = $user->isAdmin()
+                ? 'Selamat datang kembali, ' . $user->nama_lengkap . '.'
+                : 'Selamat datang kembali di Portal Agen, ' . $user->nama_lengkap . '.';
 
-            return redirect()->intended('/')->with('success', 'Login berhasil.');
+            return redirect()->intended(route($targetRoute))->with('success', $salam);
         }
 
         RateLimiter::hit($throttleKey, 60);

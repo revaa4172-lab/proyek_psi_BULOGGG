@@ -46,7 +46,7 @@
         @endif
     </form>
 
-    <div class="table-responsive">
+    <div class="table-responsive overflow-x-auto">
         <table class="table table-hover align-middle custom-table">
             <thead class="table-light">
                 <tr>
@@ -96,7 +96,7 @@
 
                 <!-- Modal Edit Agen -->
                 <div class="modal fade" id="modalEditAgen{{ $agent->id_agen }}" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog">
+                    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
                         <div class="modal-content">
                             <form action="{{ route('admin.agents.update', $agent->id_agen) }}" method="POST">
                                 @csrf
@@ -167,7 +167,7 @@
         </table>
     </div>
 
-    <div class="d-flex justify-content-between align-items-center mt-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
         <small class="text-muted">Menampilkan {{ $agents->firstItem() ?? 0 }} - {{ $agents->lastItem() ?? 0 }} dari {{ $agents->total() }} agen</small>
         {{ $agents->links('pagination::bootstrap-5') }}
     </div>
@@ -175,7 +175,7 @@
 
 <!-- Modal Tambah Agen -->
 <div class="modal fade" id="modalTambahAgen" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <form action="{{ route('admin.agents.store') }}" method="POST">
                 @csrf

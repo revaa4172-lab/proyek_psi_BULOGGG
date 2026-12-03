@@ -24,7 +24,7 @@
 
 @section('content')
 <div class="custom-card mb-4">
-    <div class="d-flex justify-content-between align-items-center mb-2">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
         <h3 class="card-title mb-0">Pembobotan Kriteria ROC</h3>
         <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1">
             Metode: Rank Order Centroid
@@ -32,7 +32,7 @@
     </div>
     <p class="text-muted small mb-3">Bobot dihitung dari urutan kepentingan kriteria menggunakan rumus W(k) = (1/n) &times; &Sigma;(1/i)</p>
 
-    <div class="table-responsive">
+    <div class="table-responsive overflow-x-auto">
         <table class="table table-hover align-middle custom-table">
             <thead class="table-light">
                 <tr>
@@ -92,7 +92,7 @@
     </div>
     <p class="text-muted small mb-3">Urutan prioritas agen dari pengajuan berstatus <strong>{{ $rocData['sumber_status'] ?? 'Diverifikasi' }}</strong></p>
 
-    <div class="table-responsive">
+    <div class="table-responsive overflow-x-auto">
         <table class="table table-hover align-middle custom-table">
             <thead class="table-light">
                 <tr>
@@ -154,7 +154,7 @@
 
 <!-- Modal Atur Urutan Kriteria -->
 <div class="modal fade" id="modalUrutanKriteria" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <form action="{{ route('admin.spk.criteria.rank') }}" method="POST">
                 @csrf
@@ -165,7 +165,7 @@
                 <div class="modal-body">
                     <p class="small text-muted mb-3">Tentukan urutan 1 (terpenting) hingga 4 secara unik. Bobot ROC akan dihitung ulang otomatis.</p>
                     @foreach($rocData['criteria'] as $c)
-                    <div class="mb-3 d-flex align-items-center justify-content-between p-2 bg-light rounded">
+                    <div class="mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2 p-2 bg-light rounded">
                         <div>
                             <strong class="font-monospace text-primary">{{ $c->kode_kriteria }}</strong> - {{ $c->nama_kriteria }}
                             <small class="text-muted d-block">Jenis: {{ $c->jenis_kriteria }}</small>

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
@@ -40,17 +41,11 @@ class User extends Authenticatable
      */
     protected ?array $daftarHakAksesCache = null;
 
-    /**
-     * Override kolom password autentikasi Laravel.
-     */
     public function getAuthPassword()
     {
         return $this->kata_sandi;
     }
 
-    /**
-     * Override kolom remember_token autentikasi Laravel.
-     */
     public function getRememberTokenName()
     {
         return 'token_ingat';
@@ -58,17 +53,17 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return $this->peran === 'Admin';
+        return strtolower((string) $this->peran) === 'admin';
     }
 
     public function isAgent(): bool
     {
-        return $this->peran === 'Agen';
+        return strtolower((string) $this->peran) === 'agen';
     }
 
     public function isAktif(): bool
     {
-        return $this->status === 'Aktif';
+        return strtolower((string) $this->status) === 'aktif';
     }
 
     public function peranRelasi()
@@ -77,26 +72,127 @@ class User extends Authenticatable
     }
 
     /**
-     * Periksa apakah pengguna memiliki kode hak akses tertentu dari database RBAC.
+     * Muat daftar kode hak akses aktif milik pengguna langsung dari tabel peran_hak_akses di database.
+     *
+     * @return array<int, string>
      */
-    public function memilikiHakAkses(string $kodeHakAkses): bool
+    public function daftarHakAkses(bool $fresh = false): array
+    {
+        if (!$this->isAktif()) {
+            return [];
+        }
+
+        if ($fresh || $this->daftarHakAksesCache === null) {
+            $peranRow = null;
+
+            if (!empty($this->id_peran)) {
+                $peranRow = DB::table('peran')
+                    ->where('id_peran', $this->id_peran)
+                    ->first();
+            }
+
+            // Fallback aman jika id_peran belum terisi pada akun lama
+            if (!$peranRow && !empty($this->peran)) {
+                $peranRow = DB::table('peran')
+                    ->whereRaw('LOWER(nama_peran) = ?', [strtolower((string) $this->peran)])
+                    ->orWhereRaw('LOWER(kode_peran) = ?', [strtolower((string) $this->peran)])
+                    ->first();
+            }
+
+            if (!$peranRow || strtolower((string) $peranRow->status) !== 'aktif') {
+                $this->daftarHakAksesCache = [];
+            } else {
+                $this->daftarHakAksesCache = DB::table('peran_hak_akses')
+                    ->join('hak_akses', 'hak_akses.id_hak_akses', '=', 'peran_hak_akses.id_hak_akses')
+                    ->where('peran_hak_akses.id_peran', $peranRow->id_peran)
+                    ->pluck('hak_akses.kode_hak_akses')
+                    ->map(fn ($kode) => trim((string) $kode))
+                    ->filter()
+                    ->unique()
+                    ->values()
+                    ->toArray();
+            }
+        }
+
+        return $this->daftarHakAksesCache;
+    }
+
+    /**
+     * Periksa apakah pengguna memiliki kode hak akses tertentu dari database RBAC.
+     * Mendukung pengecekan OR dengan pemisah '|' (misal: 'admin.spk_roc|admin.spk_moora').
+     */
+    public function memilikiHakAkses(string $kodeHakAkses, bool $fresh = false): bool
     {
         if (!$this->isAktif()) {
             return false;
         }
 
-        if ($this->daftarHakAksesCache === null) {
-            $peran = $this->peranRelasi()->with('hakAkses')->first();
-            if (!$peran || $peran->status !== 'Aktif') {
-                $this->daftarHakAksesCache = [];
-            } else {
-                $this->daftarHakAksesCache = $peran->hakAkses
-                    ->pluck('kode_hak_akses')
-                    ->toArray();
+        $daftar = $this->daftarHakAkses($fresh);
+        $kandidat = array_filter(array_map('trim', explode('|', $kodeHakAkses)));
+
+        foreach ($kandidat as $kode) {
+            if (in_array($kode, $daftar, true)) {
+                return true;
             }
         }
 
-        return in_array($kodeHakAkses, $this->daftarHakAksesCache, true);
+        return false;
+    }
+
+    /**
+     * Periksa apakah pengguna memiliki salah satu hak akses dalam daftar.
+     */
+    public function memilikiSalahSatuHakAkses(array $daftarKode): bool
+    {
+        foreach ($daftarKode as $kode) {
+            if ($this->memilikiHakAkses($kode)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Tentukan nama route halaman awal yang benar-benar diizinkan untuk pengguna ini.
+     */
+    public function routeTujuanUtama(): string
+    {
+        $petaRoute = [
+            'admin.dashboard' => 'admin.dashboard',
+            'agen.dashboard' => 'agent.dashboard',
+            'admin.agen' => 'admin.agents.index',
+            'admin.batch' => 'admin.batches.index',
+            'admin.pengajuan' => 'admin.applications.index',
+            'admin.spk_roc' => 'admin.spk.roc',
+            'admin.spk_moora' => 'admin.spk.moora',
+            'admin.spk_detail' => 'admin.spk.detail',
+            'admin.distribusi' => 'admin.distributions.index',
+            'admin.traceability' => 'admin.traceability.index',
+            'admin.csat' => 'admin.csat.index',
+            'admin.pengaturan' => 'admin.settings.index',
+            'admin.rbac' => 'admin.rbac.index',
+            'agen.pengajuan' => 'agent.applications.index',
+            'agen.distribusi' => 'agent.distribution.index',
+            'agen.penerimaan' => 'agent.receipts.index',
+            'agen.traceability' => 'agent.traceability.index',
+            'agen.csat' => 'agent.csat.create',
+        ];
+
+        // Prioritaskan dashboard sesuai peran utama jika diizinkan
+        if ($this->isAdmin() && $this->memilikiHakAkses('admin.dashboard')) {
+            return 'admin.dashboard';
+        }
+        if ($this->isAgent() && $this->memilikiHakAkses('agen.dashboard')) {
+            return 'agent.dashboard';
+        }
+
+        foreach ($petaRoute as $kode => $namaRoute) {
+            if ($this->memilikiHakAkses($kode)) {
+                return $namaRoute;
+            }
+        }
+
+        return $this->isAdmin() ? 'admin.dashboard' : 'agent.dashboard';
     }
 
     public function resetCacheHakAkses(): void

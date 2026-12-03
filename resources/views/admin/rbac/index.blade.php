@@ -7,7 +7,7 @@
 @section('content')
 <!-- Ringkasan Keamanan Sistem -->
 <div class="row g-3 mb-4">
-    <div class="col-md-4">
+    <div class="col-12 col-md-4">
         <div class="stat-box">
             <div>
                 <div class="stat-label">Total Peran Sistem</div>
@@ -19,7 +19,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-12 col-md-4">
         <div class="stat-box">
             <div>
                 <div class="stat-label">Modul Hak Akses</div>
@@ -31,7 +31,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-12 col-md-4">
         <div class="stat-box">
             <div>
                 <div class="stat-label">Percobaan Akses Ditolak (403)</div>
@@ -57,7 +57,7 @@
         </span>
     </div>
 
-    <div class="table-responsive">
+    <div class="table-responsive overflow-x-auto">
         <table class="table table-hover align-middle custom-table">
             <thead>
                 <tr>
@@ -85,7 +85,7 @@
                         </span>
                     </td>
                     <td class="text-center">
-                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 fw-bold">
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 fw-bold" id="badgeHakAksesPeran_{{ $peran->id_peran }}">
                             {{ $peran->hak_akses_count }} Modul
                         </span>
                     </td>
@@ -124,9 +124,15 @@
         </div>
     </div>
 
-    <form action="{{ route('admin.rbac.matrix.update') }}" method="POST">
+    <form action="{{ route('admin.rbac.matrix.update') }}" method="POST" id="rbacMatrixForm">
         @csrf
-        <div class="table-responsive">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+                <i class="bi bi-lightning-charge-fill me-1"></i> Auto-Save AJAX Aktif: Perubahan centang langsung tersimpan ke database
+            </span>
+            <span class="small text-muted" id="rbacSaveStatus">Siap memperbarui matriks hak akses.</span>
+        </div>
+        <div class="table-responsive overflow-x-auto">
             <table class="table table-bordered table-hover align-middle custom-table">
                 <thead class="table-light">
                     <tr>
@@ -160,8 +166,8 @@
                             </td>
                             @foreach($peranList as $peran)
                                 @php
-                                    $tercentang = in_array($hak->id_hak_akses, $matriksAktif[$peran->id_peran] ?? [], true);
-                                    $dikunci = $peran->kode_peran === 'admin' && in_array($hak->kode_hak_akses, ['admin.rbac', 'admin.dashboard'], true);
+                                    $tercentang = in_array((int) $hak->id_hak_akses, $matriksAktif[(int) $peran->id_peran] ?? [], true);
+                                    $dikunci = strtolower((string) $peran->kode_peran) === 'admin' && in_array($hak->kode_hak_akses, ['admin.rbac', 'admin.dashboard'], true);
                                 @endphp
                                 <td class="text-center">
                                     @if($dikunci)
@@ -172,11 +178,15 @@
                                         <small class="d-block text-muted" style="font-size: 10px;"><i class="bi bi-lock-fill"></i> Inti</small>
                                     @else
                                         <div class="form-check d-inline-flex align-items-center justify-content-center m-0">
-                                            <input class="form-check-input"
+                                            <input class="form-check-input rbac-permission-checkbox"
                                                    type="checkbox"
                                                    name="izin[{{ $peran->id_peran }}][]"
                                                    value="{{ $hak->id_hak_akses }}"
                                                    id="izin_{{ $peran->id_peran }}_{{ $hak->id_hak_akses }}"
+                                                   data-peran-id="{{ $peran->id_peran }}"
+                                                   data-hak-id="{{ $hak->id_hak_akses }}"
+                                                   data-peran-nama="{{ $peran->nama_peran }}"
+                                                   data-modul-nama="{{ $hak->nama_modul }}"
                                                    {{ $tercentang ? 'checked' : '' }}
                                                    style="width: 1.25rem; height: 1.25rem; cursor: pointer;">
                                         </div>
@@ -195,7 +205,7 @@
                 <i class="bi bi-info-circle me-1 text-primary"></i>
                 Tip Demonstrasi Keamanan: Coba login sebagai akun <strong>Agen</strong> lalu akses langsung URL <code>/admin/dashboard</code> atau <code>/admin/rbac</code> — sistem akan menolak dengan <strong>HTTP 403 Forbidden</strong> dan mencatatnya otomatis di bawah ini.
             </div>
-            <button type="submit" class="btn btn-bulog-navy px-4 py-2">
+            <button type="submit" class="btn btn-bulog-navy px-4 py-2" id="btnSimpanMatriks">
                 <i class="bi bi-save-fill me-1"></i> Simpan Matriks Hak Akses
             </button>
         </div>
@@ -210,9 +220,9 @@
             <p class="card-subtitle mb-0">Rekam jejak otomatis setiap penolakan akses ilegal (HTTP 403 Forbidden) oleh Middleware RBAC</p>
         </div>
 
-        <form method="GET" action="{{ route('admin.rbac.index') }}" class="d-flex flex-wrap gap-2">
-            <input type="text" name="search_log" class="form-control form-control-sm" style="width: 220px;" placeholder="Cari username / URL..." value="{{ request('search_log') }}">
-            <select name="status_akses" class="form-select form-select-sm" style="width: 150px;" onchange="this.form.submit()">
+        <form method="GET" action="{{ route('admin.rbac.index') }}" class="d-flex flex-wrap gap-2 responsive-filter-form">
+            <input type="text" name="search_log" class="form-control form-control-sm" style="max-width: 220px;" placeholder="Cari username / URL..." value="{{ request('search_log') }}">
+            <select name="status_akses" class="form-select form-select-sm" style="max-width: 160px;" onchange="this.form.submit()">
                 <option value="">Semua Status</option>
                 <option value="Ditolak" {{ request('status_akses') === 'Ditolak' ? 'selected' : '' }}>Ditolak (403)</option>
                 <option value="Diizinkan" {{ request('status_akses') === 'Diizinkan' ? 'selected' : '' }}>Diizinkan</option>
@@ -224,7 +234,7 @@
         </form>
     </div>
 
-    <div class="table-responsive">
+    <div class="table-responsive overflow-x-auto">
         <table class="table table-hover align-middle custom-table">
             <thead>
                 <tr>
@@ -284,5 +294,158 @@
         {{ $logAksesList->links('pagination::bootstrap-5') }}
     </div>
 </div>
+
+<!-- Toast Notifikasi AJAX RBAC -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1090;">
+    <div id="rbacToast" class="toast align-items-center border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body d-flex align-items-center gap-2 fw-medium" id="rbacToastBody">
+                <i class="bi bi-check-circle-fill fs-5"></i>
+                <span>Perubahan hak akses tersimpan.</span>
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Tutup"></button>
+        </div>
+    </div>
+</div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    const toggleUrl = @json(route('admin.rbac.matrix.toggle'));
+    const matrixForm = document.getElementById('rbacMatrixForm');
+    const saveStatusEl = document.getElementById('rbacSaveStatus');
+    const sidebarContainer = document.getElementById('sidebarMenuContainer');
+    const toastEl = document.getElementById('rbacToast');
+    const toastBodyEl = document.getElementById('rbacToastBody');
+    const toastInstance = toastEl && window.bootstrap ? new bootstrap.Toast(toastEl, { delay: 3200 }) : null;
+
+    function tampilkanToast(pesan, sukses = true) {
+        if (toastEl && toastBodyEl && toastInstance) {
+            toastEl.classList.remove('text-bg-success', 'text-bg-danger');
+            toastEl.classList.add(sukses ? 'text-bg-success' : 'text-bg-danger');
+            const ikon = sukses ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill';
+            toastBodyEl.innerHTML = `<i class="bi ${ikon} fs-5"></i><span>${pesan}</span>`;
+            toastInstance.show();
+        }
+        if (saveStatusEl) {
+            saveStatusEl.className = sukses ? 'small text-success fw-semibold' : 'small text-danger fw-semibold';
+            saveStatusEl.textContent = pesan;
+        }
+    }
+
+    function perbaruiSidebar(sidebarHtml) {
+        if (sidebarContainer && typeof sidebarHtml === 'string' && sidebarHtml.trim() !== '') {
+            sidebarContainer.innerHTML = sidebarHtml;
+        }
+    }
+
+    // 1. Auto-save AJAX saat setiap checkbox dicentang / dihapus centangnya
+    document.querySelectorAll('.rbac-permission-checkbox').forEach(function (checkbox) {
+        checkbox.addEventListener('change', async function () {
+            const idPeran = Number(checkbox.dataset.peranId);
+            const idHakAkses = Number(checkbox.dataset.hakId);
+            const aktif = checkbox.checked;
+
+            checkbox.disabled = true;
+            if (saveStatusEl) {
+                saveStatusEl.className = 'small text-primary fw-semibold';
+                saveStatusEl.textContent = 'Menyimpan perubahan ke database...';
+            }
+
+            try {
+                const response = await fetch(toggleUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({
+                        id_peran: idPeran,
+                        id_hak_akses: idHakAkses,
+                        aktif: aktif,
+                    }),
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(data.message || 'Gagal menyimpan perubahan hak akses.');
+                }
+
+                const badgeEl = document.getElementById(`badgeHakAksesPeran_${data.id_peran}`);
+                if (badgeEl && typeof data.hak_akses_count !== 'undefined') {
+                    badgeEl.textContent = `${data.hak_akses_count} Modul`;
+                }
+
+                perbaruiSidebar(data.sidebar_html);
+                tampilkanToast(data.message || 'Hak akses berhasil diperbarui.', true);
+            } catch (error) {
+                checkbox.checked = !aktif;
+                tampilkanToast(error.message || 'Terjadi kesalahan saat menyimpan hak akses.', false);
+            } finally {
+                checkbox.disabled = false;
+            }
+        });
+    });
+
+    // 2. Simpan seluruh matriks via AJAX saat tombol "Simpan Matriks Hak Akses" diklik
+    if (matrixForm) {
+        matrixForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            const submitBtn = document.getElementById('btnSimpanMatriks');
+            const originalHtml = submitBtn ? submitBtn.innerHTML : '';
+
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...';
+            }
+
+            try {
+                const formData = new FormData(matrixForm);
+                const response = await fetch(matrixForm.action, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    credentials: 'same-origin',
+                    body: formData,
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(data.message || 'Gagal menyimpan matriks hak akses.');
+                }
+
+                if (data.counts) {
+                    Object.entries(data.counts).forEach(function ([idPeran, jumlah]) {
+                        const badgeEl = document.getElementById(`badgeHakAksesPeran_${idPeran}`);
+                        if (badgeEl) {
+                            badgeEl.textContent = `${jumlah} Modul`;
+                        }
+                    });
+                }
+
+                perbaruiSidebar(data.sidebar_html);
+                tampilkanToast(data.message || 'Matriks Hak Akses RBAC berhasil disimpan.', true);
+            } catch (error) {
+                tampilkanToast(error.message || 'Gagal menyimpan matriks hak akses.', false);
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalHtml;
+                }
+            }
+        });
+    }
+});
+</script>
+@endpush
 

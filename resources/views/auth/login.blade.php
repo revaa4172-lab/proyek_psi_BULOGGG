@@ -4,8 +4,8 @@
 
 @section('content')
 <div class="auth-container">
-    <!-- Left Banner -->
-    <div class="auth-banner d-flex flex-column justify-content-between" style="min-height: 100vh; padding: 40px; position: relative;">
+    <!-- Left Banner (hanya tampil di desktop >= 992px) -->
+    <div class="auth-banner d-none d-lg-flex flex-column justify-content-between">
         <!-- Background Overlay jika ada -->
         <div class="auth-banner-content flex-grow-1 d-flex flex-column justify-content-between">
             <div>
@@ -59,16 +59,16 @@
     </div>
 
     <!-- Right Login Form Side -->
-    <div class="auth-form-side d-flex align-items-center justify-content-center p-4">
-        <div class="auth-card w-100" style="max-width: 440px;">
+    <div class="auth-form-side d-flex align-items-center justify-content-center p-3 p-sm-4">
+        <div class="auth-card w-100">
             <!-- Mobile Brand Logo -->
             <div class="d-lg-none text-center mb-4">
-                <img src="{{ asset('assets/images/bulog-logo.svg') }}" alt="Perum BULOG" style="height: 48px;">
+                <img src="{{ asset('assets/images/bulog-logo.png') }}" alt="Perum BULOG" class="img-fluid" style="height: 60px; width: auto;">
             </div>
 
             <div class="text-center mb-4">
-                <h2 class="fw-bolder text-dark mb-1" style="font-size: 28px;">Login ke Akun Anda</h2>
-                <p class="text-muted small">Masukkan kredensial akun Anda untuk mengakses sistem</p>
+                <h2 class="fw-bolder text-dark mb-1 auth-heading">Login ke Akun Anda</h2>
+                <p class="text-muted small mb-0">Masukkan kredensial akun Anda untuk mengakses sistem</p>
             </div>
 
             <!-- Flash alerts -->
@@ -99,11 +99,11 @@
                 <div class="mb-3">
                     <label for="login" class="form-label fw-bold text-dark small">Username</label>
                     <div class="form-floating-custom position-relative">
-                        <i class="bi bi-person input-icon position-absolute top-50 translate-middle-y ms-3 text-muted"></i>
+                        <i class="bi bi-person input-icon text-muted"></i>
                         <input type="text" 
                                name="login" 
                                id="login" 
-                               class="form-control ps-5 @error('login') is-invalid @enderror" 
+                               class="form-control @error('login') is-invalid @enderror" 
                                value="{{ old('login') }}" 
                                placeholder="Masukkan Username" 
                                required 
@@ -111,34 +111,30 @@
                     </div>
                 </div>
 
-                <div class="mb-3">
+                <div class="mb-4">
                     <div class="d-flex justify-content-between align-items-center mb-1">
                         <label for="password" class="form-label fw-bold text-dark small mb-0">Password</label>
                     </div>
                     <div class="form-floating-custom position-relative">
-                        <i class="bi bi-lock input-icon position-absolute top-50 translate-middle-y ms-3 text-muted"></i>
+                        <i class="bi bi-lock input-icon text-muted"></i>
                         <input type="password" 
                                name="password" 
                                id="password" 
-                               class="form-control ps-5 @error('password') is-invalid @enderror" 
+                               class="form-control has-password-toggle @error('password') is-invalid @enderror" 
                                placeholder="Masukkan Password" 
                                required>
+                        <button type="button"
+                                id="togglePassword"
+                                class="password-toggle-btn"
+                                aria-label="Tampilkan password"
+                                aria-pressed="false"
+                                title="Tampilkan password">
+                            <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                        </button>
                     </div>
                     @error('password')
                         <div class="text-danger small mt-1">{{ $message }}</div>
                     @enderror
-                </div>
-
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
-                        <label class="form-check-label text-muted small" for="remember">
-                            Ingat saya
-                        </label>
-                    </div>
-                    <a href="javascript:void(0);" onclick="alert('Silakan hubungi Administrator Perum BULOG Parepare untuk mereset kata sandi Anda.')" class="text-decoration-none small text-primary fw-medium">
-                        Lupa Password?
-                    </a>
                 </div>
 
                 <div class="d-grid mb-3">
@@ -156,3 +152,28 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const passwordInput = document.getElementById('password');
+        const toggleBtn = document.getElementById('togglePassword');
+        const toggleIcon = document.getElementById('togglePasswordIcon');
+
+        if (passwordInput && toggleBtn && toggleIcon) {
+            toggleBtn.addEventListener('click', function () {
+                const isHidden = passwordInput.type === 'password';
+                passwordInput.type = isHidden ? 'text' : 'password';
+
+                toggleIcon.classList.toggle('bi-eye', !isHidden);
+                toggleIcon.classList.toggle('bi-eye-slash', isHidden);
+
+                const label = isHidden ? 'Sembunyikan password' : 'Tampilkan password';
+                toggleBtn.setAttribute('aria-label', label);
+                toggleBtn.setAttribute('title', label);
+                toggleBtn.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+            });
+        }
+    });
+</script>
+@endpush

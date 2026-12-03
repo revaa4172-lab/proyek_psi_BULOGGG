@@ -12,17 +12,17 @@
 
 @section('content')
 <div class="row g-3 mb-4">
-    <div class="col-md-4">
+    <div class="col-12 col-md-4">
         <div class="stat-box">
             <div><div class="stat-label">Total Akun</div><div class="stat-value">{{ $totalUsers }}</div></div>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-12 col-md-4">
         <div class="stat-box">
             <div><div class="stat-label">Akun Aktif</div><div class="stat-value text-success">{{ $activeUsers }}</div></div>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-12 col-md-4">
         <div class="stat-box">
             <div><div class="stat-label">Akun Nonaktif</div><div class="stat-value text-danger">{{ $inactiveUsers }}</div></div>
         </div>
@@ -57,7 +57,7 @@
                 </div>
             </form>
 
-            <div class="table-responsive">
+            <div class="table-responsive overflow-x-auto">
                 <table class="table table-hover align-middle custom-table">
                     <thead class="table-light">
                         <tr>

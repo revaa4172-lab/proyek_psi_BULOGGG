@@ -6,7 +6,7 @@
 
 @section('content')
 <div class="row g-3 mb-4">
-    <div class="col-md-3">
+    <div class="col-12 col-sm-6 col-md-3">
         <div class="stat-box">
             <div>
                 <div class="stat-label">Diajukan</div>
@@ -15,7 +15,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-12 col-sm-6 col-md-3">
         <div class="stat-box">
             <div>
                 <div class="stat-label">Diverifikasi</div>
@@ -24,7 +24,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-12 col-sm-6 col-md-3">
         <div class="stat-box">
             <div>
                 <div class="stat-label">Disetujui</div>
@@ -33,7 +33,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-12 col-sm-6 col-md-3">
         <div class="stat-box">
             <div>
                 <div class="stat-label">Ditolak</div>
@@ -75,7 +75,7 @@
         @endif
     </form>
 
-    <div class="table-responsive">
+    <div class="table-responsive overflow-x-auto">
         <table class="table table-hover align-middle custom-table">
             <thead class="table-light">
                 <tr>
@@ -111,7 +111,7 @@
 
                 <!-- Modal Verifikasi -->
                 <div class="modal fade" id="modalVerifikasi{{ $app->id_pengajuan }}" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog modal-lg">
+                    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
                         <div class="modal-content">
                             <div class="modal-header">
                                 <h5 class="modal-title fw-bold">Pemeriksaan Pengajuan: {{ $app->nomor_pengajuan }}</h5>

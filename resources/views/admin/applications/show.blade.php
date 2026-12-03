@@ -14,7 +14,7 @@
 <div class="row g-4">
     <div class="col-lg-8">
         <div class="custom-card">
-            <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom pb-3 mb-3">
                 <div>
                     <span class="text-muted small">Nomor Pengajuan</span>
                     <h3 class="font-monospace text-primary mb-0">{{ $application->nomor_pengajuan }}</h3>
@@ -37,30 +37,32 @@
                 </div>
             </div>
 
-            <table class="table table-borderless small mb-4">
-                <tbody>
-                    <tr>
-                        <td class="text-muted" style="width: 200px;">Nama Toko:</td>
-                        <td class="fw-bold">{{ $application->agen->nama_toko ?? '-' }} ({{ $application->agen->kode_agen ?? '-' }})</td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted">Alamat Toko:</td>
-                        <td>{{ $application->agen->alamat ?? '-' }}</td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted">Kontak Agen:</td>
-                        <td>{{ $application->agen->nomor_telepon ?? '-' }}</td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted">Jumlah Pelanggan (C4):</td>
-                        <td>{{ number_format($application->agen->jumlah_pelanggan ?? 0, 0, ',', '.') }} jiwa</td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted">Periode:</td>
-                        <td>{{ $application->periode }}</td>
-                    </tr>
-                </tbody>
-            </table>
+            <div class="table-responsive overflow-x-auto mb-4">
+                <table class="table table-borderless small mb-0">
+                    <tbody>
+                        <tr>
+                            <td class="text-muted" style="width: 40%; max-width: 200px;">Nama Toko:</td>
+                            <td class="fw-bold">{{ $application->agen->nama_toko ?? '-' }} ({{ $application->agen->kode_agen ?? '-' }})</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Alamat Toko:</td>
+                            <td>{{ $application->agen->alamat ?? '-' }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Kontak Agen:</td>
+                            <td>{{ $application->agen->nomor_telepon ?? '-' }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Jumlah Pelanggan (C4):</td>
+                            <td>{{ number_format($application->agen->jumlah_pelanggan ?? 0, 0, ',', '.') }} jiwa</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Periode:</td>
+                            <td>{{ $application->periode }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
             @if($application->status === 'Diajukan')
                 <div class="card border-primary p-3 bg-primary-subtle">

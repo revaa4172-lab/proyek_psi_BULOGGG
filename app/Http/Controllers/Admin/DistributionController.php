@@ -155,7 +155,7 @@ class DistributionController extends Controller
         });
 
         return redirect()->route('admin.distributions.index')
-            ->with('success', 'Data distribusi dan surat jalan berhasil dicatat serta ditandatangani dengan HMAC-SHA256.');
+            ->with('success', 'Data distribusi dan surat jalan berhasil dicatat.');
     }
 
     public function show($id)
@@ -184,6 +184,6 @@ class DistributionController extends Controller
         $distribution->tandatanganiRecord();
         $distribution->save();
 
-        return redirect()->back()->with('success', "Status distribusi berhasil diperbarui dari '{$statusLama}' menjadi '{$distribution->status}' dan HMAC-SHA256 telah dihitung ulang.");
+        return redirect()->back()->with('success', "Status distribusi berhasil diperbarui dari '{$statusLama}' menjadi '{$distribution->status}'.");
     }
 }

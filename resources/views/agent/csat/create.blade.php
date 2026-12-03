@@ -27,7 +27,7 @@
 
 <div class="custom-card">
     <h4 class="card-title mb-3">Riwayat Penilaian CSAT &amp; Dokumentasi yang Telah Dikirim</h4>
-    <div class="table-responsive">
+    <div class="table-responsive overflow-x-auto">
         <table class="table table-hover align-middle custom-table">
             <thead>
                 <tr>

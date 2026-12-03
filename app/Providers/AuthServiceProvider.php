@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 
@@ -25,6 +26,12 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
 
-        //
+        // Integrasikan Gate Laravel (@can / $user->can) langsung dengan tabel RBAC dinamis
+        Gate::before(function ($user, string $ability) {
+            if ($user instanceof User && str_contains($ability, '.')) {
+                return $user->memilikiHakAkses($ability);
+            }
+            return null;
+        });
     }
 }

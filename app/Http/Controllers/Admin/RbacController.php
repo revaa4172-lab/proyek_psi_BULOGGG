@@ -26,10 +26,13 @@ class RbacController extends Controller
             ->get()
             ->groupBy('grup_modul');
 
-        // Peta matriks aktif: [id_peran => [id_hak_akses, ...]]
+        // Peta matriks aktif dengan tipe integer konsisten: [id_peran => [int id_hak_akses, ...]]
         $matriksAktif = [];
         foreach ($peranList as $peran) {
-            $matriksAktif[$peran->id_peran] = $peran->hakAkses->pluck('id_hak_akses')->toArray();
+            $matriksAktif[(int) $peran->id_peran] = $peran->hakAkses
+                ->pluck('id_hak_akses')
+                ->map(fn ($id) => (int) $id)
+                ->toArray();
         }
 
         // Log Audit & Penolakan Akses
@@ -65,31 +68,108 @@ class RbacController extends Controller
     {
         $inputMatriks = $request->input('izin', []);
         $peranList = Peran::all();
+        $validHakAksesIds = HakAkses::pluck('id_hak_akses')->map(fn ($id) => (int) $id)->toArray();
+
         $hakAksesRbac = HakAkses::where('kode_hak_akses', 'admin.rbac')->first();
         $hakAksesDashboardAdmin = HakAkses::where('kode_hak_akses', 'admin.dashboard')->first();
 
-        DB::transaction(function () use ($peranList, $inputMatriks, $hakAksesRbac, $hakAksesDashboardAdmin) {
+        DB::transaction(function () use ($peranList, $inputMatriks, $validHakAksesIds, $hakAksesRbac, $hakAksesDashboardAdmin) {
             foreach ($peranList as $peran) {
-                $idIzinTerpilih = array_map('intval', $inputMatriks[$peran->id_peran] ?? []);
+                $rawIds = $inputMatriks[$peran->id_peran] ?? $inputMatriks[(string) $peran->id_peran] ?? [];
+                $idIzinTerpilih = array_values(array_intersect(
+                    $validHakAksesIds,
+                    array_map('intval', is_array($rawIds) ? $rawIds : [])
+                ));
 
                 // Pengaman: pastikan peran Admin selalu tetap memiliki izin manajemen RBAC dan Dashboard Admin
-                if ($peran->kode_peran === 'admin') {
-                    if ($hakAksesRbac && !in_array($hakAksesRbac->id_hak_akses, $idIzinTerpilih, true)) {
-                        $idIzinTerpilih[] = $hakAksesRbac->id_hak_akses;
+                if (strtolower((string) $peran->kode_peran) === 'admin') {
+                    if ($hakAksesRbac && !in_array((int) $hakAksesRbac->id_hak_akses, $idIzinTerpilih, true)) {
+                        $idIzinTerpilih[] = (int) $hakAksesRbac->id_hak_akses;
                     }
-                    if ($hakAksesDashboardAdmin && !in_array($hakAksesDashboardAdmin->id_hak_akses, $idIzinTerpilih, true)) {
-                        $idIzinTerpilih[] = $hakAksesDashboardAdmin->id_hak_akses;
+                    if ($hakAksesDashboardAdmin && !in_array((int) $hakAksesDashboardAdmin->id_hak_akses, $idIzinTerpilih, true)) {
+                        $idIzinTerpilih[] = (int) $hakAksesDashboardAdmin->id_hak_akses;
                     }
                 }
 
-                $peran->hakAkses()->sync(array_unique($idIzinTerpilih));
+                $peran->hakAkses()->sync(array_values(array_unique($idIzinTerpilih)));
             }
         });
 
         auth()->user()->resetCacheHakAkses();
 
+        if ($request->expectsJson()) {
+            $counts = Peran::withCount('hakAkses')
+                ->get()
+                ->mapWithKeys(fn ($p) => [(int) $p->id_peran => (int) $p->hak_akses_count])
+                ->toArray();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Matriks Hak Akses RBAC berhasil disimpan ke database. Menu navigasi dan proteksi rute langsung diperbarui.',
+                'counts' => $counts,
+                'sidebar_html' => view('partials.sidebar-menu-items')->render(),
+            ]);
+        }
+
         return redirect()->route('admin.rbac.index')
-            ->with('success', 'Matriks Hak Akses RBAC berhasil disimpan ke database. Menu sidebar dan proteksi rute langsung menyesuaikan secara dinamis.');
+            ->with('success', 'Matriks Hak Akses RBAC berhasil disimpan ke database. Menu sidebar, Gate, dan proteksi rute langsung berlaku untuk seluruh peran.');
+    }
+
+    /**
+     * Simpan perubahan satu checkbox hak akses secara langsung via AJAX ke tabel peran_hak_akses.
+     */
+    public function togglePermission(Request $request)
+    {
+        $validated = $request->validate([
+            'id_peran' => 'required|integer|exists:peran,id_peran',
+            'id_hak_akses' => 'required|integer|exists:hak_akses,id_hak_akses',
+            'aktif' => 'required|boolean',
+        ], [
+            'id_peran.required' => 'ID peran wajib diisi.',
+            'id_peran.exists' => 'Data peran tidak ditemukan di database.',
+            'id_hak_akses.required' => 'ID hak akses wajib diisi.',
+            'id_hak_akses.exists' => 'Data hak akses tidak ditemukan di database.',
+            'aktif.required' => 'Status aktif hak akses wajib dikirim.',
+        ]);
+
+        $peran = Peran::findOrFail((int) $validated['id_peran']);
+        $hakAkses = HakAkses::findOrFail((int) $validated['id_hak_akses']);
+        $aktif = (bool) $validated['aktif'];
+
+        // Lindungi hak akses inti Admin agar tidak terkunci dari sistem
+        if (
+            !$aktif &&
+            strtolower((string) $peran->kode_peran) === 'admin' &&
+            in_array($hakAkses->kode_hak_akses, ['admin.rbac', 'admin.dashboard'], true)
+        ) {
+            return response()->json([
+                'success' => false,
+                'message' => "Hak akses inti '{$hakAkses->nama_modul}' pada peran Admin tidak dapat dinonaktifkan.",
+            ], 422);
+        }
+
+        DB::transaction(function () use ($peran, $hakAkses, $aktif) {
+            if ($aktif) {
+                $peran->hakAkses()->syncWithoutDetaching([(int) $hakAkses->id_hak_akses]);
+            } else {
+                $peran->hakAkses()->detach((int) $hakAkses->id_hak_akses);
+            }
+        });
+
+        auth()->user()->resetCacheHakAkses();
+        $jumlahAktif = (int) $peran->hakAkses()->count();
+
+        $statusTeks = $aktif ? 'diaktifkan' : 'dinonaktifkan';
+
+        return response()->json([
+            'success' => true,
+            'message' => "Hak akses '{$hakAkses->nama_modul}' ({$hakAkses->kode_hak_akses}) untuk peran {$peran->nama_peran} berhasil {$statusTeks}.",
+            'id_peran' => (int) $peran->id_peran,
+            'id_hak_akses' => (int) $hakAkses->id_hak_akses,
+            'aktif' => $aktif,
+            'hak_akses_count' => $jumlahAktif,
+            'sidebar_html' => view('partials.sidebar-menu-items')->render(),
+        ]);
     }
 
     /**
@@ -99,7 +179,7 @@ class RbacController extends Controller
     {
         $peran = Peran::findOrFail($id);
 
-        if ($peran->kode_peran === 'admin') {
+        if (strtolower((string) $peran->kode_peran) === 'admin') {
             return redirect()->back()->with('error', 'Peran Admin tidak dapat dinonaktifkan demi keamanan akses sistem.');
         }
 
@@ -110,4 +190,3 @@ class RbacController extends Controller
             ->with('success', "Status peran '{$peran->nama_peran}' berhasil diubah menjadi '{$peran->status}'.");
     }
 }
-

@@ -20,8 +20,8 @@
 @endsection
 
 @section('content')
-<div class="row g-4 mb-4">
-    <div class="col-md-4">
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
         <div class="stat-box">
             <div>
                 <div class="stat-label">Total Stok Beras Tersedia</div>
@@ -33,7 +33,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-12 col-md-4">
         <div class="stat-box">
             <div>
                 <div class="stat-label">Total Kebutuhan Terverifikasi</div>
@@ -45,7 +45,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-12 col-md-4">
         <div class="stat-box">
             <div>
                 <div class="stat-label">Sisa Stok Setelah Alokasi</div>
@@ -68,7 +68,7 @@
     </div>
     <p class="text-muted small mb-3">Hasil MOORA sebagai bahan pertimbangan penetapan kuota akhir petugas Perum BULOG Parepare</p>
 
-    <div class="table-responsive">
+    <div class="table-responsive overflow-x-auto">
         <table class="table table-hover align-middle custom-table">
             <thead class="table-light">
                 <tr>
@@ -124,8 +124,14 @@
                 </tr>
 
                 @if($app)
+                @php
+                    $availableStock = (float) ($mooraData['available_stock'] ?? 0);
+                    $neededQty = (float) $row['needed_quantity_kg'];
+                    $currentQuota = (float) ($app->kuota_disetujui ?: $row['recommended_quota_kg']);
+                    $isMismatchWithRequest = abs($currentQuota - $neededQty) > 0.01;
+                @endphp
                 <div class="modal fade" id="modalApproveQuota{{ $row['id_agen'] }}" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog">
+                    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
                         <div class="modal-content">
                             <form action="{{ route('admin.spk.quota.approve') }}" method="POST">
                                 @csrf
@@ -139,8 +145,9 @@
                                 <div class="modal-body">
                                     <div class="p-3 bg-light rounded mb-3 small">
                                         <p class="mb-1"><strong>Nama Toko:</strong> {{ $row['agen']->nama_toko }} ({{ $row['agen']->kode_agen }})</p>
-                                        <p class="mb-1"><strong>Kebutuhan Diajukan:</strong> {{ number_format($row['needed_quantity_kg'], 0, ',', '.') }} kg</p>
-                                        <p class="mb-0"><strong>Rekomendasi Sistem MOORA:</strong> <span class="fw-bold text-primary">{{ number_format($row['recommended_quota_kg'], 0, ',', '.') }} kg</span></p>
+                                        <p class="mb-1"><strong>Kebutuhan Diajukan:</strong> {{ number_format($neededQty, 0, ',', '.') }} kg</p>
+                                        <p class="mb-1"><strong>Rekomendasi Sistem MOORA:</strong> <span class="fw-bold text-primary">{{ number_format($row['recommended_quota_kg'], 0, ',', '.') }} kg</span></p>
+                                        <p class="mb-0"><strong>Total Stok Gudang Tersedia:</strong> <span class="fw-bold text-success">{{ number_format($availableStock, 0, ',', '.') }} kg</span></p>
                                     </div>
 
                                     <div class="mb-3">
@@ -150,19 +157,25 @@
                                                    name="kuota_akhir_kg"
                                                    id="finalQuotaInput{{ $row['id_agen'] }}"
                                                    class="form-control fw-bold"
-                                                   value="{{ old('kuota_akhir_kg', $app->kuota_disetujui ?: $row['recommended_quota_kg']) }}"
-                                                   min="1"
-                                                   max="{{ $row['needed_quantity_kg'] }}"
-                                                   step="10"
+                                                   value="{{ old('kuota_akhir_kg', $currentQuota) }}"
+                                                   min="0"
+                                                   max="{{ $availableStock }}"
+                                                   step="any"
                                                    required
-                                                   oninput="checkQuotaMismatch({{ $row['id_agen'] }}, {{ $row['recommended_quota_kg'] }})">
+                                                   oninput="checkQuotaMismatch({{ $row['id_agen'] }}, {{ $neededQty }})">
                                             <span class="input-group-text">kg</span>
                                         </div>
+                                        <small class="text-muted">Batas maksimal sesuai stok gudang: {{ number_format($availableStock, 0, ',', '.') }} kg.</small>
                                     </div>
 
-                                    <div class="mb-3" id="adjustmentReasonGroup{{ $row['id_agen'] }}" style="{{ ($app->kuota_disetujui && abs($app->kuota_disetujui - $row['recommended_quota_kg']) > 0.01) ? 'display:block;' : 'display:none;' }}">
-                                        <label class="form-label small fw-bold text-danger">Alasan Penyesuaian Kuota <span class="text-danger">*</span></label>
-                                        <textarea name="alasan_penyesuaian" id="adjustmentReason{{ $row['id_agen'] }}" class="form-control" rows="2" placeholder="Wajib diisi jika kuota berbeda dari rekomendasi MOORA..."></textarea>
+                                    <div class="mb-3" id="adjustmentReasonGroup{{ $row['id_agen'] }}" style="{{ $isMismatchWithRequest ? 'display:block;' : 'display:none;' }}">
+                                        <label class="form-label small fw-bold text-danger">Alasan Pengurangan / Penyesuaian Kuota <span class="text-danger">*</span></label>
+                                        <textarea name="alasan_penyesuaian"
+                                                  id="adjustmentReason{{ $row['id_agen'] }}"
+                                                  class="form-control"
+                                                  rows="2"
+                                                  placeholder="Wajib diisi jika kuota berbeda dari kebutuhan yang diajukan agen..."
+                                                  {{ $isMismatchWithRequest ? 'required' : '' }}>{{ old('alasan_penyesuaian') }}</textarea>
                                     </div>
                                 </div>
                                 <div class="modal-footer">
@@ -196,12 +209,13 @@
 </div>
 
 <script>
-function checkQuotaMismatch(agentId, recommendedQuota) {
+function checkQuotaMismatch(agentId, neededQuota) {
     const input = document.getElementById('finalQuotaInput' + agentId);
     const reasonGroup = document.getElementById('adjustmentReasonGroup' + agentId);
     const reasonText = document.getElementById('adjustmentReason' + agentId);
     const currentVal = parseFloat(input.value) || 0;
-    if (Math.abs(currentVal - recommendedQuota) > 0.01) {
+
+    if (Math.abs(currentVal - neededQuota) > 0.01) {
         reasonGroup.style.display = 'block';
         reasonText.setAttribute('required', 'required');
     } else {

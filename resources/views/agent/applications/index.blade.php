@@ -35,7 +35,7 @@
         @endif
     </form>
 
-    <div class="table-responsive">
+    <div class="table-responsive overflow-x-auto">
         <table class="table table-hover align-middle custom-table">
             <thead class="table-light">
                 <tr>

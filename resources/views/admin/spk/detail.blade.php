@@ -26,9 +26,9 @@
 <!-- Filter Periode & Info Isolasi CSAT -->
 <div class="custom-card mb-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-        <form method="GET" action="{{ route('admin.spk.detail') }}" class="d-flex flex-wrap align-items-center gap-2">
+        <form method="GET" action="{{ route('admin.spk.detail') }}" class="d-flex flex-wrap align-items-center gap-2 responsive-filter-form">
             <label class="small fw-bold text-dark mb-0">Periode Perhitungan:</label>
-            <select name="period" class="form-select form-select-sm" style="width: 170px;" onchange="this.form.submit()">
+            <select name="period" class="form-select form-select-sm" style="max-width: 190px;" onchange="this.form.submit()">
                 @forelse($availablePeriods as $p)
                     <option value="{{ $p }}" {{ $period === $p ? 'selected' : '' }}>
                         {{ \Carbon\Carbon::parse($p . '-01')->translatedFormat('F Y') }} ({{ $p }})
@@ -101,7 +101,7 @@
         </div>
     </div>
 
-    <div class="table-responsive">
+    <div class="table-responsive overflow-x-auto">
         <table class="table table-bordered table-hover align-middle custom-table">
             <thead class="table-light">
                 <tr>
@@ -165,7 +165,7 @@
         </div>
     </div>
 
-    <div class="table-responsive mb-4">
+    <div class="table-responsive overflow-x-auto mb-4">
         <table class="table table-bordered table-hover align-middle custom-table">
             <thead class="table-light">
                 <tr>
@@ -220,7 +220,7 @@
         Rumus: <strong>Benefit</strong>: r<sub>ij</sub> = X<sub>ij</sub> / X<sub>max</sub> &nbsp;|&nbsp;
         <strong>Cost</strong>: r<sub>ij</sub> = X<sub>min</sub> / X<sub>ij</sub>
     </p>
-    <div class="table-responsive mb-4">
+    <div class="table-responsive overflow-x-auto mb-4">
         <table class="table table-bordered table-hover align-middle custom-table">
             <thead class="table-light">
                 <tr>
@@ -251,7 +251,7 @@
 
     <!-- B.3 Perkalian Terbobot (W_j * r_ij), Skor Prioritas Akhir & Peringkat -->
     <h5 class="fw-bold text-dark mb-2">B.3 Perkalian Terbobot (W<sub>j</sub> &times; r<sub>ij</sub>), Skor Prioritas Akhir &amp; Peringkat ROC</h5>
-    <div class="table-responsive">
+    <div class="table-responsive overflow-x-auto">
         <table class="table table-bordered table-hover align-middle custom-table">
             <thead class="table-light">
                 <tr>
@@ -306,7 +306,7 @@
 
     <!-- C.1 Pembagi Akar Kuadrat Tiap Kolom -->
     <h5 class="fw-bold text-dark mb-2">C.1 Pembagi Akar Kuadrat Tiap Kolom (&radic;&Sigma;x<sub>ij</sub>&sup2;)</h5>
-    <div class="table-responsive mb-4">
+    <div class="table-responsive overflow-x-auto mb-4">
         <table class="table table-bordered align-middle custom-table">
             <thead class="table-light">
                 <tr>
@@ -335,7 +335,7 @@
 
     <!-- C.2 Matriks Normalisasi Vektor (x*_ij) -->
     <h5 class="fw-bold text-dark mb-2">C.2 Matriks Normalisasi Vektor MOORA (x*<sub>ij</sub> = x<sub>ij</sub> / &radic;&Sigma;x<sub>ij</sub>&sup2;)</h5>
-    <div class="table-responsive mb-4">
+    <div class="table-responsive overflow-x-auto mb-4">
         <table class="table table-bordered table-hover align-middle custom-table">
             <thead class="table-light">
                 <tr>
@@ -360,7 +360,7 @@
 
     <!-- C.3 Matriks Normalisasi Terbobot (W_j * x*_ij) & Nilai Preferensi y_i -->
     <h5 class="fw-bold text-dark mb-2">C.3 Matriks Normalisasi Terbobot (W<sub>j</sub> &times; x*<sub>ij</sub>) &amp; Nilai Preferensi y<sub>i</sub></h5>
-    <div class="table-responsive mb-4">
+    <div class="table-responsive overflow-x-auto mb-4">
         <table class="table table-bordered table-hover align-middle custom-table">
             <thead class="table-light">
                 <tr>
@@ -428,7 +428,7 @@
 
     <!-- C.5 Tabel Konversi Alokasi Kuota Akhir -->
     <h5 class="fw-bold text-dark mb-2">C.5 Tabel Konversi Alokasi &amp; Rekomendasi Kuota Akhir (Kelipatan 10 kg ke Bawah)</h5>
-    <div class="table-responsive">
+    <div class="table-responsive overflow-x-auto">
         <table class="table table-bordered table-hover align-middle custom-table">
             <thead class="table-light">
                 <tr>

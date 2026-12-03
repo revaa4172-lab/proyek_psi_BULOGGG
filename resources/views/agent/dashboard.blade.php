@@ -5,9 +5,11 @@
 @section('page_subtitle', 'Pantau pengajuan beras, jadwal pengiriman armada, dan konfirmasi penerimaan beserta dokumentasi & CSAT')
 
 @section('header_actions')
+@if(auth()->user()->memilikiHakAkses('agen.pengajuan'))
 <a href="{{ route('agent.applications.create') }}" class="btn btn-bulog-navy shadow-sm">
     <i class="bi bi-send-plus me-1"></i> Ajukan Kebutuhan Beras
 </a>
+@endif
 @endsection
 
 @section('content')
@@ -26,8 +28,8 @@
     </div>
 @endif
 
-<div class="row g-4 mb-4">
-    <div class="col-sm-6 col-xl-3">
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
         <div class="stat-box">
             <div>
                 <div class="stat-label">Pengajuan Aktif</div>
@@ -37,7 +39,7 @@
             <div class="stat-icon-wrapper" style="background: #e0f2fe; color: #0284c7;"><i class="bi bi-file-earmark-text-fill"></i></div>
         </div>
     </div>
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-12 col-sm-6 col-xl-3">
         <div class="stat-box">
             <div>
                 <div class="stat-label">Sedang Dikirim</div>
@@ -47,7 +49,7 @@
             <div class="stat-icon-wrapper" style="background: #fef3c7; color: #d97706;"><i class="bi bi-truck"></i></div>
         </div>
     </div>
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-12 col-sm-6 col-xl-3">
         <div class="stat-box">
             <div>
                 <div class="stat-label">Pengiriman Selesai</div>
@@ -57,7 +59,7 @@
             <div class="stat-icon-wrapper" style="background: #dcfce7; color: #16a34a;"><i class="bi bi-check-circle-fill"></i></div>
         </div>
     </div>
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-12 col-sm-6 col-xl-3">
         <div class="stat-box">
             <div>
                 <div class="stat-label">Total Beras Diterima</div>
@@ -72,11 +74,11 @@
 <div class="row g-4 mb-4">
     <div class="col-lg-7">
         <div class="custom-card h-100">
-            <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <h3 class="card-title mb-0">Status Pengajuan Terbaru</h3>
                 <a href="{{ route('agent.applications.index') }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">Lihat Semua &raquo;</a>
             </div>
-            <div class="table-responsive">
+            <div class="table-responsive overflow-x-auto">
                 <table class="custom-table align-middle">
                     <thead>
                         <tr>
@@ -117,8 +119,12 @@
                 </div>
             </div>
             <div class="d-grid gap-2">
-                <a href="{{ route('agent.applications.create') }}" class="btn btn-bulog-primary justify-content-center py-2">Ajukan Kebutuhan Baru</a>
-                <a href="{{ route('agent.receipts.index') }}" class="btn btn-outline-primary justify-content-center py-2">Konfirmasi Penerimaan Pesanan</a>
+                @if(auth()->user()->memilikiHakAkses('agen.pengajuan'))
+                    <a href="{{ route('agent.applications.create') }}" class="btn btn-bulog-primary justify-content-center py-2">Ajukan Kebutuhan Baru</a>
+                @endif
+                @if(auth()->user()->memilikiHakAkses('agen.penerimaan'))
+                    <a href="{{ route('agent.receipts.index') }}" class="btn btn-outline-primary justify-content-center py-2">Konfirmasi Penerimaan Pesanan</a>
+                @endif
             </div>
         </div>
     </div>

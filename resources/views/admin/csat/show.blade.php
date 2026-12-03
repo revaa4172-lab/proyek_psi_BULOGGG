@@ -14,7 +14,7 @@
 <div class="row justify-content-center">
     <div class="col-lg-8">
         <div class="custom-card">
-            <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-3 border-bottom">
                 <div>
                     <span class="badge bg-primary-subtle text-primary mb-1">Evaluasi Kepuasan Layanan</span>
                     <h4 class="card-title mb-0">{{ $csat->agen->nama_toko ?? '-' }}</h4>

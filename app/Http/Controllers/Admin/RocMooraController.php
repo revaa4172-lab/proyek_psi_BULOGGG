@@ -93,7 +93,6 @@ class RocMooraController extends Controller
             'ranks.required' => 'Urutan prioritas kriteria wajib diisi.',
         ]);
 
-        // Validasi urutan unik (tidak ada duplikat peringkat)
         if (count($validated['ranks']) !== count(array_unique($validated['ranks']))) {
             return redirect()->back()->with('error', 'Urutan kepentingan kriteria tidak boleh memiliki angka yang sama (harus unik 1 s.d. ' . count($validated['ranks']) . ').');
         }
@@ -114,7 +113,7 @@ class RocMooraController extends Controller
     {
         $validated = $request->validate([
             'id_pengajuan' => 'required|exists:pengajuan_beras,id_pengajuan',
-            'kuota_akhir_kg' => 'required|numeric|min:1',
+            'kuota_akhir_kg' => 'required|numeric|min:0',
             'rekomendasi_kuota_kg' => 'required|numeric|min:0',
             'alasan_penyesuaian' => 'nullable|string',
         ], [
@@ -123,26 +122,23 @@ class RocMooraController extends Controller
         ]);
 
         $finalQuota = (float) $validated['kuota_akhir_kg'];
-        $recommendedQuota = (float) $validated['rekomendasi_kuota_kg'];
-
-        if (abs($finalQuota - $recommendedQuota) > 0.01 && empty(trim($validated['alasan_penyesuaian'] ?? ''))) {
-            return redirect()->back()->withInput()->with('error', 'Wajib mengisi alasan penyesuaian kuota apabila jumlah yang ditetapkan berbeda dari rekomendasi MOORA.');
-        }
-
         $pengajuan = RiceApplication::with('agen')->findOrFail($validated['id_pengajuan']);
+        $neededQuota = (float) $pengajuan->jumlah_kebutuhan_kg;
 
-        if ($finalQuota > (float) $pengajuan->jumlah_kebutuhan_kg) {
-            return redirect()->back()->withInput()->with('error', "Kuota akhir (" . number_format($finalQuota, 0, ',', '.') . " kg) tidak boleh melebihi kebutuhan terverifikasi (" . number_format($pengajuan->jumlah_kebutuhan_kg, 0, ',', '.') . " kg).");
+        // Wajib isi alasan jika kuota akhir tidak sama dengan kebutuhan yang diajukan agen
+        if (abs($finalQuota - $neededQuota) > 0.01 && empty(trim($validated['alasan_penyesuaian'] ?? ''))) {
+            return redirect()->back()->withInput()->with('error', 'Wajib mengisi alasan pengurangan/penyesuaian kuota apabila jumlah yang ditetapkan berbeda dari kebutuhan yang diajukan agen.');
         }
 
+        // Validasi batas maksimal hanya berdasarkan total stok beras tersedia di gudang
         $totalStokGudang = (float) RiceBatch::sum('stok_tersisa');
-        if ($totalStokGudang > 0 && $finalQuota > $totalStokGudang) {
+        if ($finalQuota > $totalStokGudang) {
             return redirect()->back()->withInput()->with('error', "Kuota yang ditetapkan (" . number_format($finalQuota, 0, ',', '.') . " kg) melebihi total stok beras tersedia di gudang (" . number_format($totalStokGudang, 0, ',', '.') . " kg).");
         }
 
         $catatan = $pengajuan->catatan_verifikasi;
-        if (!empty($validated['alasan_penyesuaian'])) {
-            $catatan = trim($catatan . ' | Penyesuaian kuota: ' . $validated['alasan_penyesuaian'], ' |');
+        if (!empty(trim($validated['alasan_penyesuaian'] ?? ''))) {
+            $catatan = trim($catatan . ' | Penyesuaian kuota: ' . trim($validated['alasan_penyesuaian']), ' |');
         }
 
         $pengajuan->update([

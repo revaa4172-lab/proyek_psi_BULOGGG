@@ -75,6 +75,16 @@
         color: #166534;
         border: 1px solid #86efac;
     }
+    @media (max-width: 768px) {
+        .shopee-upload-btn {
+            flex: 1 1 100%;
+            min-width: 0;
+            width: 100%;
+        }
+        .star-btn {
+            font-size: 1.55rem;
+        }
+    }
 </style>
 @endpush
 
@@ -125,7 +135,7 @@
 
                 <!-- BAGIAN 1: DOKUMENTASI PESANAN (WAJIB) -->
                 <div class="custom-card mb-4">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                         <h5 class="fw-bold text-dark mb-0">
                             <span class="badge bg-primary me-2">1</span>Dokumentasi Pesanan <span class="text-danger">*</span>
                         </h5>
@@ -156,7 +166,7 @@
 
                     <!-- Live Preview Foto / Video -->
                     <div id="mediaPreviewContainer" class="d-none mb-3 p-3 bg-light rounded-3 border text-center position-relative">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                             <span class="badge bg-success" id="mediaTypeBadge"><i class="bi bi-check-circle me-1"></i>File Siap Diunggah</span>
                             <button type="button" class="btn btn-sm btn-outline-danger" id="btnHapusMedia">
                                 <i class="bi bi-trash me-1"></i> Ganti File
@@ -186,7 +196,7 @@
 
                 <!-- BAGIAN 2: PENILAIAN LAYANAN CSAT (WAJIB - GAYA SHOPEE) -->
                 <div class="custom-card mb-4">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                         <h5 class="fw-bold text-dark mb-0">
                             <span class="badge bg-warning text-dark me-2">2</span>Penilaian Layanan Pengiriman (CSAT) <span class="text-danger">*</span>
                         </h5>
@@ -286,7 +296,7 @@
                         </div>
                     </div>
 
-                    <div class="d-flex justify-content-end gap-2">
+                    <div class="d-flex flex-wrap justify-content-end gap-2">
                         <a href="{{ route('agent.receipts.index') }}" class="btn btn-light border px-4">Batal</a>
                         <button type="submit" class="btn btn-bulog-navy px-4 py-2 shadow-sm" id="btnKonfirmasiPesanan" disabled>
                             <i class="bi bi-shield-check me-1"></i> Konfirmasi Pesanan
@@ -341,44 +351,29 @@
         @endif
     </div>
 
-    <!-- Kolom Kanan: Segel Integritas HMAC-SHA256 -->
-    <div class="col-lg-4">
+    <!-- Kolom Kanan: Panduan Konfirmasi & Info Pengiriman -->
+    <div class="col-12 col-lg-4">
         <div class="custom-card">
-            <h5 class="card-title mb-3"><i class="bi bi-shield-lock-fill text-primary me-2"></i>Segel Integritas HMAC-SHA256</h5>
+            <h5 class="card-title mb-3"><i class="bi bi-info-circle-fill text-primary me-2"></i>Panduan Konfirmasi Pesanan</h5>
+            <ol class="small text-secondary ps-3 mb-3">
+                <li class="mb-2">Periksa fisik jumlah karung dan mutu beras SPHP saat armada tiba di toko Anda.</li>
+                <li class="mb-2">Unggah <strong>Foto</strong> (JPG/PNG) atau <strong>Video</strong> (MP4) sebagai bukti penerimaan pesanan beserta keterangannya.</li>
+                <li class="mb-2">Berikan <strong>Rating Bintang (1–5)</strong> untuk seluruh 4 aspek penilaian layanan CSAT.</li>
+                <li class="mb-0">Setelah seluruh syarat terpenuhi, klik tombol <strong>Konfirmasi Pesanan</strong> untuk menyelesaikan penerimaan.</li>
+            </ol>
 
-            @if($audit['distribution_valid'])
-                <div class="alert alert-success d-flex align-items-center mb-3 py-2">
-                    <i class="bi bi-check-circle-fill fs-4 me-2 text-success"></i>
-                    <div>
-                        <div class="fw-bold small">Status: Valid</div>
-                        <small>Data distribusi asli dan belum mengalami perubahan ilegal.</small>
-                    </div>
-                </div>
-            @else
-                <div class="alert alert-danger d-flex align-items-center mb-3 py-2">
-                    <i class="bi bi-exclamation-triangle-fill fs-4 me-2 text-danger"></i>
-                    <div>
-                        <div class="fw-bold small">Status: Tidak valid (diduga berubah)</div>
-                        <small>Tanda tangan HMAC tidak sesuai dengan data di database.</small>
-                    </div>
-                </div>
-            @endif
-
-            <div class="mb-3">
-                <small class="text-muted d-block mb-1">HMAC Distribusi:</small>
-                <div class="p-2 bg-dark text-success font-monospace rounded small text-break">{{ $distribution->hmac_hash }}</div>
+            <div class="p-3 bg-light rounded-3 border small mb-3">
+                <div class="fw-bold text-dark mb-1">Detail Armada Pengantar</div>
+                <div class="text-muted">Supir: <strong class="text-dark">{{ $distribution->nama_supir ?? '-' }}</strong></div>
+                <div class="text-muted">No. Polisi: <strong class="text-dark">{{ $distribution->plat_kendaraan ?? '-' }}</strong></div>
+                <div class="text-muted">Tanggal Berangkat: <strong class="text-dark">{{ $distribution->tanggal_berangkat ? $distribution->tanggal_berangkat->translatedFormat('d F Y') : '-' }}</strong></div>
             </div>
 
-            @if($distribution->penerimaan)
-                <div class="mb-3">
-                    <small class="text-muted d-block mb-1">HMAC Penerimaan:</small>
-                    <div class="p-2 bg-dark text-info font-monospace rounded small text-break">{{ $distribution->penerimaan->hmac_hash }}</div>
-                </div>
+            @if(auth()->user()->memilikiHakAkses('agen.traceability'))
+                <a href="{{ route('agent.traceability.track', $distribution->kode_distribusi) }}" class="btn btn-outline-info w-100">
+                    <i class="bi bi-diagram-3 me-1"></i> Lacak Rantai Pasok Lengkap
+                </a>
             @endif
-
-            <a href="{{ route('agent.traceability.track', $distribution->kode_distribusi) }}" class="btn btn-outline-info w-100">
-                <i class="bi bi-diagram-3 me-1"></i> Lacak Rantai Pasok Lengkap
-            </a>
         </div>
     </div>
 </div>

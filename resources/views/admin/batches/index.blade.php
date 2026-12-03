@@ -44,8 +44,8 @@
             <h3 class="card-title mb-1">Daftar Batch Beras Tersedia</h3>
             <p class="text-muted small mb-0">Manajemen stok awal, stok tersisa, dan identitas batch unik untuk traceability</p>
         </div>
-        <form method="GET" action="{{ route('admin.batches.index') }}" class="d-flex gap-2">
-            <input type="text" name="search" class="form-control form-control-sm" placeholder="Cari kode batch / produk..." value="{{ request('search') }}">
+        <form method="GET" action="{{ route('admin.batches.index') }}" class="d-flex flex-wrap gap-2 responsive-filter-form">
+            <input type="text" name="search" class="form-control form-control-sm" style="max-width: 240px;" placeholder="Cari kode batch / produk..." value="{{ request('search') }}">
             <button type="submit" class="btn btn-sm btn-bulog-primary">Cari</button>
             @if(request()->filled('search'))
                 <a href="{{ route('admin.batches.index') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
@@ -53,7 +53,7 @@
         </form>
     </div>
 
-    <div class="table-responsive">
+    <div class="table-responsive overflow-x-auto">
         <table class="table table-hover align-middle custom-table">
             <thead class="table-light">
                 <tr>
@@ -102,7 +102,7 @@
 
                 <!-- Modal Edit Batch -->
                 <div class="modal fade" id="modalEditBatch{{ $batch->id_batch }}" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog">
+                    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
                         <div class="modal-content">
                             <form action="{{ route('admin.batches.update', $batch->id_batch) }}" method="POST">
                                 @csrf
@@ -150,7 +150,7 @@
         </table>
     </div>
 
-    <div class="d-flex justify-content-between align-items-center mt-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
         <small class="text-muted">Menampilkan {{ $batches->firstItem() ?? 0 }} - {{ $batches->lastItem() ?? 0 }} dari {{ $batches->total() }} batch</small>
         {{ $batches->links('pagination::bootstrap-5') }}
     </div>
@@ -158,7 +158,7 @@
 
 <!-- Modal Tambah Batch -->
 <div class="modal fade" id="modalTambahBatch" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <form action="{{ route('admin.batches.store') }}" method="POST">
                 @csrf

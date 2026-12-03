@@ -17,20 +17,21 @@ class CsatController extends Controller
     public function create(Request $request)
     {
         $agent = Auth::user()->agen;
-        if (!$agent) {
-            return redirect()->route('agent.dashboard')->with('error', 'Profil agen tidak ditemukan.');
+
+        $pendingQuery = Distribution::with(['batchBeras', 'agen'])
+            ->where('status', 'Dikirim')
+            ->orderBy('created_at', 'desc');
+
+        $csatQuery = CsatQuestionnaire::with(['distribusi.batchBeras', 'distribusi.dokumentasi', 'distribusi.penerimaan', 'agen'])
+            ->orderBy('tanggal_isi', 'desc');
+
+        if ($agent) {
+            $pendingQuery->where('id_agen', $agent->id_agen);
+            $csatQuery->where('id_agen', $agent->id_agen);
         }
 
-        $pendingDistributions = Distribution::with('batchBeras')
-            ->where('id_agen', $agent->id_agen)
-            ->where('status', 'Dikirim')
-            ->orderBy('created_at', 'desc')
-            ->get();
-
-        $riwayatCsat = CsatQuestionnaire::with(['distribusi.batchBeras', 'distribusi.dokumentasi', 'distribusi.penerimaan'])
-            ->where('id_agen', $agent->id_agen)
-            ->orderBy('tanggal_isi', 'desc')
-            ->get();
+        $pendingDistributions = $pendingQuery->get();
+        $riwayatCsat = $csatQuery->get();
 
         return view('agent.csat.create', compact('agent', 'pendingDistributions', 'riwayatCsat'));
     }

@@ -7,7 +7,7 @@
 @section('content')
 <div class="custom-card mb-4">
     <label class="form-label fw-bold text-dark mb-2"><i class="bi bi-search me-1 text-primary"></i> Lacak Riwayat Rantai Pasok Beras</label>
-    <form action="{{ route('admin.traceability.index') }}" method="GET" class="d-flex gap-2">
+    <form action="{{ route('admin.traceability.index') }}" method="GET" class="d-flex flex-column flex-sm-row gap-2">
         <div class="position-relative flex-grow-1">
             <i class="bi bi-upc-scan position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
             <input type="text" name="code" class="form-control ps-5 py-2 rounded-3" placeholder="Masukkan Kode Distribusi (DST-...) atau Kode Batch (BTH-...)" value="{{ request('code') }}" required>
@@ -20,7 +20,7 @@
     <div class="col-lg-8">
         <div class="custom-card">
             <h4 class="card-title mb-3"><i class="bi bi-clock-history me-2 text-primary"></i>Daftar Distribusi Terakhir</h4>
-            <div class="table-responsive">
+            <div class="table-responsive overflow-x-auto">
                 <table class="custom-table align-middle">
                     <thead>
                         <tr>

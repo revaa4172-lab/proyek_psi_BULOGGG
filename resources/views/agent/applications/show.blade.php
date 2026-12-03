@@ -14,7 +14,7 @@
 <div class="row g-4">
     <div class="col-lg-8">
         <div class="custom-card">
-            <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom pb-3 mb-3">
                 <div>
                     <span class="text-muted small">Nomor Pengajuan</span>
                     <h3 class="font-monospace text-primary mb-0">{{ $application->nomor_pengajuan }}</h3>
@@ -44,25 +44,26 @@
                 </div>
             @endif
 
-            <table class="table table-borderless small mb-4">
-                <tbody>
-                    <tr>
-                        <td class="text-muted" style="width: 200px;">Periode:</td>
-                        <td class="fw-semibold">{{ $application->periode }}</td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted">Tanggal Dibutuhkan:</td>
-                        <td class="fw-semibold">{{ $application->tanggal_dibutuhkan ? $application->tanggal_dibutuhkan->translatedFormat('d F Y') : '-' }}</td>
-                    </tr>
-                    @if($application->verifikator)
-                    <tr>
-                        <td class="text-muted">Diverifikasi Oleh:</td>
-                        <td class="fw-semibold">{{ $application->verifikator->nama_lengkap }} ({{ $application->waktu_verifikasi ? $application->waktu_verifikasi->translatedFormat('d F Y H:i') : '-' }} WITA)</td>
-                    </tr>
-                    @endif
-                    
-                </tbody>
-            </table>
+            <div class="table-responsive overflow-x-auto mb-4">
+                <table class="table table-borderless small mb-0">
+                    <tbody>
+                        <tr>
+                            <td class="text-muted" style="width: 40%; max-width: 200px;">Periode:</td>
+                            <td class="fw-semibold">{{ $application->periode }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Tanggal Dibutuhkan:</td>
+                            <td class="fw-semibold">{{ $application->tanggal_dibutuhkan ? $application->tanggal_dibutuhkan->translatedFormat('d F Y') : '-' }}</td>
+                        </tr>
+                        @if($application->verifikator)
+                        <tr>
+                            <td class="text-muted">Diverifikasi Oleh:</td>
+                            <td class="fw-semibold">{{ $application->verifikator->nama_lengkap }} ({{ $application->waktu_verifikasi ? $application->waktu_verifikasi->translatedFormat('d F Y H:i') : '-' }} WITA)</td>
+                        </tr>
+                        @endif
+                    </tbody>
+                </table>
+            </div>
 
             @if($application->catatan_verifikasi)
                 <div class="alert alert-info py-2 small mb-3"><strong>Catatan Verifikasi Admin:</strong> {{ $application->catatan_verifikasi }}</div>

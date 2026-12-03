@@ -2,349 +2,423 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Laporan Evaluasi Layanan &amp; Dokumentasi Penerimaan - Perum BULOG Cabang Parepare</title>
+    <title>Laporan Evaluasi CSAT &amp; Dokumentasi Pesanan - Perum BULOG Parepare</title>
     <style>
-        @page {
-            margin: 1.4cm 1.5cm;
-        }
         body {
-            font-family: "Times New Roman", Times, DejaVu Serif, serif;
-            font-size: 10.5px;
-            color: #111111;
-            line-height: 1.35;
+            font-family: DejaVu Sans, sans-serif;
+            font-size: 10px;
+            color: #1e293b;
+            line-height: 1.45;
             margin: 0;
-            padding: 0;
+            padding: 12px 18px;
+            background: #ffffff;
         }
-        /* Kop Surat Resmi */
         .kop-surat {
-            width: 100%;
-            border-bottom: 3px double #000000;
-            padding-bottom: 7px;
-            margin-bottom: 12px;
+            border-bottom: 3px solid #0c2b54;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
         }
         .kop-table {
             width: 100%;
             border-collapse: collapse;
         }
         .kop-logo {
-            width: 80px;
+            width: 110px;
             vertical-align: middle;
             text-align: left;
         }
         .kop-logo img {
-            max-width: 75px;
-            max-height: 52px;
+            width: 96px;
+            height: auto;
+            display: block;
         }
-        .kop-teks {
+        .kop-judul {
             text-align: center;
             vertical-align: middle;
+            padding: 0 8px;
         }
-        .kop-teks .instansi {
-            font-size: 13.5px;
-            font-weight: bold;
-            text-transform: uppercase;
+        .kop-judul h1 {
             margin: 0;
+            font-size: 14.5px;
+            color: #0c2b54;
             letter-spacing: 0.4px;
         }
-        .kop-teks .cabang {
-            font-size: 12px;
-            font-weight: bold;
-            text-transform: uppercase;
+        .kop-judul h2 {
             margin: 2px 0;
-        }
-        .kop-teks .alamat {
-            font-size: 9px;
-            margin: 0;
-        }
-
-        /* Judul Laporan */
-        .judul-dokumen {
-            text-align: center;
-            margin-bottom: 10px;
-        }
-        .judul-dokumen h1 {
             font-size: 11.5px;
-            font-weight: bold;
-            text-transform: uppercase;
-            text-decoration: underline;
-            margin: 0 0 3px 0;
+            color: #1877f2;
         }
-        .judul-dokumen p {
-            font-size: 9.5px;
+        .kop-judul p {
             margin: 0;
+            font-size: 8.5px;
+            color: #475569;
         }
-
-        /* Tabel Metadata Parameter */
-        table.meta-table {
+        .doc-title {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .doc-title h3 {
+            margin: 0 0 3px 0;
+            font-size: 12.5px;
+            text-transform: uppercase;
+            color: #0f172a;
+        }
+        .meta-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            padding: 7px 10px;
+            margin-bottom: 12px;
+            font-size: 9px;
+        }
+        .stats-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 10px;
-            font-size: 9.5px;
+            margin-bottom: 12px;
         }
-        table.meta-table td {
-            padding: 2px 3px;
-            vertical-align: top;
+        .stats-table td {
+            border: 1px solid #cbd5e1;
+            padding: 7px;
+            text-align: center;
+            background: #f1f5f9;
+            width: 25%;
         }
-
-        /* Subjudul Bagian */
-        .subjudul {
+        .stat-num {
+            font-size: 14px;
+            font-weight: bold;
+            color: #0c2b54;
+        }
+        .stat-lbl {
+            font-size: 8px;
+            color: #475569;
+            text-transform: uppercase;
+        }
+        .section-heading {
             font-size: 10.5px;
             font-weight: bold;
-            margin: 12px 0 5px 0;
-            text-transform: uppercase;
+            color: #0c2b54;
+            background: #e0f2fe;
+            padding: 5px 8px;
+            border-left: 4px solid #1877f2;
+            margin: 12px 0 8px 0;
         }
-
-        /* Tabel Data Standar Dokumen Resmi */
-        table.tabel-resmi {
-            width: 100%;
-            border-collapse: collapse;
+        .formula-box {
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            padding: 8px 10px;
             margin-bottom: 10px;
             font-size: 9px;
         }
-        table.tabel-resmi th {
-            background-color: #efefef;
-            color: #000000;
-            font-weight: bold;
-            border: 1px solid #000000;
-            padding: 5px 4px;
-            text-align: center;
-        }
-        table.tabel-resmi td {
-            border: 1px solid #000000;
-            padding: 5px 5px;
-            vertical-align: top;
-        }
-        table.tabel-resmi tr {
-            page-break-inside: avoid;
-        }
-        .text-center { text-align: center; }
-        .text-right { text-align: right; }
-        .bold { font-weight: bold; }
-        .small-muted {
-            font-size: 8px;
-            color: #333333;
-        }
-
-        /* Gambar Dokumentasi di Dalam Sel Tabel */
-        .tabel-foto {
-            max-width: 125px;
-            max-height: 85px;
-            border: 1px solid #444444;
-            display: block;
-            margin: 0 auto 4px auto;
-        }
-        .ket-foto {
+        .formula-code {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            padding: 5px 8px;
+            margin: 4px 0 6px 0;
+            font-family: DejaVu Sans Mono, monospace;
             font-size: 8.5px;
-            line-height: 1.3;
-            text-align: left;
-            margin-top: 3px;
+            color: #0c2b54;
         }
-
-        /* Blok Tanda Tangan */
-        table.ttd-table {
+        .interpretasi-box {
+            border: 1px solid #86efac;
+            background: #f0fdf4;
+            padding: 8px 10px;
+            margin-bottom: 10px;
+            font-size: 9px;
+        }
+        table.data-table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 20px;
-            page-break-inside: avoid;
-            font-size: 10px;
+            margin-bottom: 10px;
+            font-size: 8.8px;
         }
-        table.ttd-table td {
+        table.data-table th {
+            background: #0c2b54;
+            color: #ffffff;
+            padding: 5px;
+            border: 1px solid #0c2b54;
+            text-align: left;
+        }
+        table.data-table td {
+            padding: 5px;
+            border: 1px solid #cbd5e1;
             vertical-align: top;
+        }
+        .row-highlight td {
+            background: #dcfce7;
+            font-weight: bold;
+        }
+        .text-center { text-align: center; }
+        .badge-star {
+            font-weight: bold;
+            color: #b45309;
+        }
+        .lampiran-card {
+            border: 1px solid #cbd5e1;
+            padding: 8px;
+            margin-bottom: 10px;
+            page-break-inside: avoid;
+            background: #ffffff;
+        }
+        .lampiran-img {
+            max-width: 240px;
+            max-height: 145px;
+            border: 1px solid #94a3b8;
+            margin-top: 6px;
+        }
+        .footer-sign {
+            margin-top: 20px;
+            width: 100%;
+            border-collapse: collapse;
+            page-break-inside: avoid;
+        }
+        .footer-sign td {
+            width: 50%;
+            vertical-align: top;
+            font-size: 9px;
         }
     </style>
 </head>
 <body>
-
-    <!-- KOP SURAT RESMI -->
+    <!-- Kop Surat Resmi Perum BULOG Parepare dengan Logo Resmi -->
     <div class="kop-surat">
         <table class="kop-table">
             <tr>
                 <td class="kop-logo">
                     @if(!empty($logoBase64))
-                        <img src="{{ $logoBase64 }}" alt="Logo BULOG">
-                    @else
-                        <div style="border: 1.5px solid #000; padding: 5px 4px; text-align: center; font-weight: bold; font-size: 9.5px; font-family: Arial, sans-serif;">
-                            PERUM<br>BULOG
-                        </div>
+                        <img src="{{ $logoBase64 }}" alt="Logo Perum BULOG">
                     @endif
                 </td>
-                <td class="kop-teks">
-                    <p class="instansi">PERUSAHAAN UMUM (PERUM) BULOG</p>
-                    <p class="cabang">KANTOR CABANG PAREPARE</p>
-                    <p class="alamat">Jl. Jend. Sudirman, Kota Parepare, Provinsi Sulawesi Selatan</p>
+                <td class="kop-judul">
+                    <h1>PERUM BULOG KANTOR CABANG PAREPARE</h1>
+                    <h2>SISTEM INFORMASI TRACEABILITY DISTRIBUSI BERAS</h2>
+                    <p>Jl. Jend. Sudirman, Kota Parepare, Sulawesi Selatan &bull; Laporan Evaluasi Kepuasan Layanan (CSAT) &amp; Dokumentasi Penerimaan</p>
                 </td>
-                <td style="width: 80px;"></td>
+                <td style="width: 110px;"></td>
             </tr>
         </table>
     </div>
 
-    <!-- JUDUL LAPORAN -->
-    <div class="judul-dokumen">
-        <h1>LAPORAN EVALUASI KEPUASAN AGEN &amp; DOKUMENTASI PENERIMAAN BERAS</h1>
-        <p>Data Rekapitulasi Sistem Informasi Traceability Distribusi Beras</p>
+    <div class="doc-title">
+        <h3>LAPORAN REKAPITULASI EVALUASI CSAT &amp; DOKUMENTASI PESANAN AGEN</h3>
     </div>
 
-    <!-- METADATA LAPORAN -->
-    <table class="meta-table">
+    <!-- Informasi Filter & Cetak -->
+    <div class="meta-box">
+        <strong>Filter Rentang Tanggal:</strong>
+        {{ $tanggalMulai ? \Carbon\Carbon::parse($tanggalMulai)->translatedFormat('d F Y') : 'Awal' }}
+        s.d.
+        {{ $tanggalSelesai ? \Carbon\Carbon::parse($tanggalSelesai)->translatedFormat('d F Y') : 'Sekarang' }}
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+        <strong>Agen:</strong> {{ $selectedAgent ? $selectedAgent->kode_agen . ' - ' . $selectedAgent->nama_toko : 'Semua Agen Resmi' }}
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+        <strong>Waktu Cetak:</strong> {{ $waktuCetak }}
+    </div>
+
+    <!-- 1. Statistik Ringkas -->
+    <div class="section-heading">1. Ringkasan Statistik Kepuasan Layanan (CSAT)</div>
+    <table class="stats-table">
         <tr>
-            <td style="width: 17%;"><strong>Periode Data</strong></td>
-            <td style="width: 2%;">:</td>
-            <td style="width: 43%;">
-                {{ $tanggalMulai ? \Carbon\Carbon::parse($tanggalMulai)->translatedFormat('d F Y') : 'Awal Pencatatan' }}
-                s.d.
-                {{ $tanggalSelesai ? \Carbon\Carbon::parse($tanggalSelesai)->translatedFormat('d F Y') : 'Sekarang' }}
+            <td>
+                <div class="stat-num">{{ number_format($csatPercentage, 1, ',', '.') }}%</div>
+                <div class="stat-lbl">Indeks CSAT ({{ $interpretasi['kategori'] }})</div>
             </td>
-            <td style="width: 15%;"><strong>Tanggal Cetak</strong></td>
-            <td style="width: 2%;">:</td>
-            <td style="width: 21%;">{{ $waktuCetak }}</td>
-        </tr>
-        <tr>
-            <td><strong>Mitra Agen / Toko</strong></td>
-            <td>:</td>
-            <td>{{ $selectedAgent ? $selectedAgent->kode_agen . ' - ' . $selectedAgent->nama_toko : 'Seluruh Agen Terdaftar' }}</td>
-            <td><strong>Jumlah Data</strong></td>
-            <td>:</td>
-            <td>{{ $totalResponses }} Transaksi Evaluasi</td>
+            <td>
+                <div class="stat-num">{{ number_format($overallAverage, 2, ',', '.') }} / 5,00</div>
+                <div class="stat-lbl">Rata-Rata Skor Bintang</div>
+            </td>
+            <td>
+                <div class="stat-num">{{ $totalResponses }}</div>
+                <div class="stat-lbl">Jumlah Responden (N)</div>
+            </td>
+            <td>
+                <div class="stat-num">{{ $satisfiedCount }} / {{ $totalItems }}</div>
+                <div class="stat-lbl">Item Skor &ge; 4 (Puas)</div>
+            </td>
         </tr>
     </table>
 
-    <!-- BAGIAN I: REKAPITULASI SKOR PER ASPEK -->
-    <div class="subjudul">I. Rekapitulasi Nilai Evaluasi Pelayanan Distribusi</div>
-    <table class="tabel-resmi">
+    <!-- 2. Rincian Rumus & Perhitungan Aktual CSAT -->
+    <div class="section-heading">2. Rincian Perhitungan, Indikator &amp; Interpretasi CSAT</div>
+    <div class="formula-box">
+        <strong>A. Perhitungan Rata-Rata Skor Bintang (Skala 1–5):</strong>
+        <div class="formula-code">
+            Rata-Rata Skor = &Sigma;(Skor Rata-Rata Responden) / Jumlah Responden (N)
+            = {{ number_format($sumRataRata, 2, ',', '.') }} / {{ $totalResponses }}
+            = {{ number_format($overallAverage, 2, ',', '.') }} dari 5,00
+        </div>
+        <strong>B. Perhitungan Persentase Tingkat Kepuasan (CSAT %):</strong>
+        <div class="formula-code">
+            CSAT (%) = (Jumlah Penilaian Skor &ge; 4 / Total Item Penilaian [N &times; 4]) &times; 100%
+            = ({{ $satisfiedCount }} / {{ $totalItems }}) &times; 100%
+            = {{ number_format($csatPercentage, 1, ',', '.') }}%
+        </div>
+        <strong>C. Penjelasan Indikator Penilaian (Skala Likert 1 = Sangat Tidak Puas s.d. 5 = Sangat Puas):</strong><br>
+        (1) <em>Ketepatan Waktu Pengiriman</em>: kesesuaian kedatangan armada dengan jadwal;
+        (2) <em>Kesesuaian Jumlah Beras</em>: akurasi berat/karung fisik dibanding surat jalan;
+        (3) <em>Kondisi/Kualitas Beras</em>: keutuhan kemasan, segel, dan mutu beras SPHP;
+        (4) <em>Kemudahan Proses Distribusi</em>: kelancaran koordinasi dan sikap petugas/supir.
+    </div>
+
+    <table class="data-table">
         <thead>
             <tr>
-                <th style="width: 6%;">No.</th>
-                <th style="width: 54%;">Aspek Penilaian Penerimaan &amp; Distribusi</th>
-                <th style="width: 20%;">Rata-Rata Skor (Skala 1–5)</th>
-                <th style="width: 20%;">Tingkat Capaian (%)</th>
+                <th>Aspek Penilaian Layanan Distribusi</th>
+                <th class="text-center" style="width: 22%;">Rata-Rata Skor (1–5)</th>
+                <th class="text-center" style="width: 22%;">Responden Puas (&ge; 4)</th>
+                <th class="text-center" style="width: 18%;">Capaian Skala</th>
             </tr>
         </thead>
         <tbody>
             <tr>
-                <td class="text-center">1</td>
-                <td>Ketepatan Waktu Pengiriman</td>
-                <td class="text-center bold">{{ number_format($avgTimeliness, 2, ',', '.') }}</td>
+                <td>1. Ketepatan Waktu Pengiriman</td>
+                <td class="text-center"><strong>{{ number_format($avgTimeliness, 2, ',', '.') }}</strong></td>
+                <td class="text-center">{{ $satisfiedPerAspek['waktu'] }} / {{ $totalResponses }}</td>
                 <td class="text-center">{{ number_format(($avgTimeliness / 5) * 100, 1, ',', '.') }}%</td>
             </tr>
             <tr>
-                <td class="text-center">2</td>
-                <td>Kesesuaian Jumlah Beras</td>
-                <td class="text-center bold">{{ number_format($avgQuantity, 2, ',', '.') }}</td>
+                <td>2. Kesesuaian Jumlah Beras</td>
+                <td class="text-center"><strong>{{ number_format($avgQuantity, 2, ',', '.') }}</strong></td>
+                <td class="text-center">{{ $satisfiedPerAspek['jumlah'] }} / {{ $totalResponses }}</td>
                 <td class="text-center">{{ number_format(($avgQuantity / 5) * 100, 1, ',', '.') }}%</td>
             </tr>
             <tr>
-                <td class="text-center">3</td>
-                <td>Kondisi / Kualitas Beras</td>
-                <td class="text-center bold">{{ number_format($avgQuality, 2, ',', '.') }}</td>
+                <td>3. Kondisi / Kualitas Beras</td>
+                <td class="text-center"><strong>{{ number_format($avgQuality, 2, ',', '.') }}</strong></td>
+                <td class="text-center">{{ $satisfiedPerAspek['kondisi'] }} / {{ $totalResponses }}</td>
                 <td class="text-center">{{ number_format(($avgQuality / 5) * 100, 1, ',', '.') }}%</td>
             </tr>
             <tr>
-                <td class="text-center">4</td>
-                <td>Kemudahan Proses Distribusi</td>
-                <td class="text-center bold">{{ number_format($avgEase, 2, ',', '.') }}</td>
+                <td>4. Kemudahan Proses Distribusi</td>
+                <td class="text-center"><strong>{{ number_format($avgEase, 2, ',', '.') }}</strong></td>
+                <td class="text-center">{{ $satisfiedPerAspek['kemudahan'] }} / {{ $totalResponses }}</td>
                 <td class="text-center">{{ number_format(($avgEase / 5) * 100, 1, ',', '.') }}%</td>
-            </tr>
-            <tr style="background-color: #f7f7f7;">
-                <td colspan="2" class="text-right bold">Rata-Rata Keseluruhan &amp; Indeks Kepuasan (Skor &ge; 4)</td>
-                <td class="text-center bold">{{ number_format($overallAverage, 2, ',', '.') }} / 5,00</td>
-                <td class="text-center bold">{{ number_format($csatPercentage, 1, ',', '.') }}% ({{ $star5Count + $star4Count }} dari {{ $totalResponses }} agen)</td>
             </tr>
         </tbody>
     </table>
 
-    <!-- BAGIAN II: RINCIAN DATA PENERIMAAN, GAMBAR DOKUMENTASI & ULASAN -->
-    <div class="subjudul">II. Rincian Realisasi Penerimaan, Dokumentasi Foto, dan Ulasan Agen</div>
-    <table class="tabel-resmi">
+    <table class="data-table">
         <thead>
             <tr>
-                <th style="width: 4%;">No.</th>
-                <th style="width: 15%;">Kode Distribusi &amp; Batch</th>
-                <th style="width: 15%;">Nama Agen / Toko</th>
-                <th style="width: 10%;">Tanggal</th>
-                <th style="width: 9%;">Skor</th>
-                <th style="width: 27%;">Dokumentasi Penerimaan</th>
-                <th style="width: 20%;">Catatan / Ulasan Agen</th>
+                <th style="width: 22%;">Rentang Persentase CSAT</th>
+                <th style="width: 20%;">Predikat Kepuasan</th>
+                <th>Interpretasi Hasil Evaluasi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach($tabelInterpretasi as $ti)
+                <tr class="{{ $interpretasi['kategori'] === $ti['kategori'] ? 'row-highlight' : '' }}">
+                    <td>{{ $ti['rentang'] }}</td>
+                    <td>{{ $ti['kategori'] }}</td>
+                    <td>{{ $ti['makna'] }}</td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+
+    <div class="interpretasi-box">
+        <strong>Interpretasi Hasil Aktual ({{ number_format($csatPercentage, 1, ',', '.') }}% &mdash; {{ $interpretasi['kategori'] }}):</strong>
+        {{ $interpretasi['deskripsi'] }}
+        @if($aspekTertinggi && $aspekTerendah)
+            Aspek terbaik: <strong>{{ $aspekTertinggi['nama'] }}</strong> ({{ number_format($aspekTertinggi['avg'], 2, ',', '.') }}/5,00);
+            aspek prioritas pemeliharaan: <strong>{{ $aspekTerendah['nama'] }}</strong> ({{ number_format($aspekTerendah['avg'], 2, ',', '.') }}/5,00).
+        @endif
+    </div>
+
+    <!-- 3. Tabel Rekapitulasi Dokumentasi & Ulasan Agen -->
+    <div class="section-heading">3. Tabel Rekapitulasi Dokumentasi Pesanan &amp; Ulasan Agen</div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width: 4%;" class="text-center">No</th>
+                <th style="width: 14%;">ID Distribusi</th>
+                <th style="width: 16%;">Nama Agen</th>
+                <th style="width: 8%;" class="text-center">Media</th>
+                <th style="width: 22%;">Keterangan Dokumentasi</th>
+                <th style="width: 11%;" class="text-center">Rating</th>
+                <th style="width: 15%;">Ulasan Agen</th>
+                <th style="width: 10%;" class="text-center">Tanggal</th>
             </tr>
         </thead>
         <tbody>
             @forelse($allCsat as $idx => $c)
-                @php
-                    $dok = $c->distribusi?->dokumentasi;
-                    $penerimaan = $c->distribusi?->penerimaan;
-                    $batch = $c->distribusi?->batchBeras;
-                @endphp
+                @php $dok = $c->distribusi?->dokumentasi; @endphp
                 <tr>
                     <td class="text-center">{{ $idx + 1 }}</td>
                     <td>
-                        <span class="bold">{{ $c->distribusi->kode_distribusi ?? '-' }}</span><br>
-                        <span class="small-muted">
-                            Volume: {{ number_format($c->distribusi->jumlah_kg ?? 0, 0, ',', '.') }} kg<br>
-                            @if($batch)
-                                Batch: {{ $batch->kode_batch ?? $batch->jenis_beras ?? '-' }}
-                            @endif
-                        </span>
+                        <strong>{{ $c->distribusi->kode_distribusi ?? '-' }}</strong><br>
+                        <span style="color:#64748b;">{{ number_format($c->distribusi->jumlah_kg ?? 0, 0, ',', '.') }} kg</span>
                     </td>
                     <td>
-                        <span class="bold">{{ $c->agen->nama_toko ?? '-' }}</span><br>
-                        <span class="small-muted">Kode: {{ $c->agen->kode_agen ?? '-' }}</span>
+                        <strong>{{ $c->agen->nama_toko ?? '-' }}</strong><br>
+                        <span style="color:#64748b;">{{ $c->agen->kode_agen ?? '' }}</span>
                     </td>
+                    <td class="text-center">{{ $dok ? strtoupper($dok->tipe_media) : '-' }}</td>
+                    <td>{{ $dok->keterangan_dokumentasi ?? '-' }}</td>
                     <td class="text-center">
-                        {{ $c->tanggal_isi ? $c->tanggal_isi->format('d/m/Y') : '-' }}
-                        @if($penerimaan && $penerimaan->nama_penerima)
-                            <br><span class="small-muted">Penerima:<br>{{ $penerimaan->nama_penerima }}</span>
-                        @endif
-                    </td>
-                    <td class="text-center">
-                        <span class="bold">{{ number_format($c->skor_rata_rata, 2, ',', '.') }}</span><br>
-                        <span class="small-muted">
-                            ({{ $c->skor_ketepatan_waktu }},{{ $c->skor_kesesuaian_jumlah }},{{ $c->skor_kondisi_beras }},{{ $c->skor_kemudahan }})
-                        </span>
-                    </td>
-                    <td>
-                        @if($dok)
-                            @if(isset($lampiranFoto[$c->id_csat]))
-                                <img src="{{ $lampiranFoto[$c->id_csat] }}" class="tabel-foto" alt="Bukti Foto">
-                            @elseif($dok->tipe_media === 'video')
-                                <div class="small-muted text-center" style="border: 1px dashed #666; padding: 4px; margin-bottom: 4px;">
-                                    [Bukti Video: {{ basename($dok->file_bukti) }}]
-                                </div>
-                            @elseif($dok->tipe_media === 'foto')
-                                <div class="small-muted text-center" style="border: 1px dashed #666; padding: 4px; margin-bottom: 4px;">
-                                    [File Foto: {{ basename($dok->file_bukti) }}]
-                                </div>
-                            @endif
-
-                            <div class="ket-foto">
-                                {{ $dok->keterangan_dokumentasi ?: '-' }}
-                            </div>
-                        @else
-                            -
-                        @endif
+                        <span class="badge-star">{{ number_format($c->skor_rata_rata, 2, ',', '.') }} / 5</span><br>
+                        <span style="font-size:7.5px; color:#64748b;">({{ $c->skor_ketepatan_waktu }},{{ $c->skor_kesesuaian_jumlah }},{{ $c->skor_kondisi_beras }},{{ $c->skor_kemudahan }})</span>
                     </td>
                     <td>{{ $c->ulasan ?: '-' }}</td>
+                    <td class="text-center">{{ $c->tanggal_isi ? $c->tanggal_isi->format('d/m/Y') : '-' }}</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="7" class="text-center">Tidak ditemukan data evaluasi pada periode atau filter yang dipilih.</td>
+                    <td colspan="8" class="text-center">Tidak ada data evaluasi CSAT pada rentang filter ini.</td>
                 </tr>
             @endforelse
         </tbody>
     </table>
 
-    <!-- PENGESAHAN -->
-    <table class="ttd-table">
+    <!-- 4. Lampiran Foto Dokumentasi Pesanan -->
+    <div class="section-heading">4. Lampiran Bukti Foto Dokumentasi Pesanan</div>
+    @php $adaLampiran = false; @endphp
+    @foreach($allCsat as $c)
+        @php $dok = $c->distribusi?->dokumentasi; @endphp
+        @if($dok)
+            @php $adaLampiran = true; @endphp
+            <div class="lampiran-card">
+                <div>
+                    <strong>{{ $c->distribusi->kode_distribusi ?? '-' }}</strong> &mdash;
+                    <strong>{{ $c->agen->nama_toko ?? '-' }}</strong>
+                    ({{ $dok->waktu_upload ? $dok->waktu_upload->translatedFormat('d F Y H:i') : '-' }})
+                </div>
+                <div style="font-size: 8.8px; color: #334155; margin-top: 2px;">
+                    <strong>Keterangan:</strong> {{ $dok->keterangan_dokumentasi }}
+                </div>
+                @if(isset($lampiranFoto[$c->id_csat]))
+                    <div>
+                        <img src="{{ $lampiranFoto[$c->id_csat] }}" class="lampiran-img" alt="Foto Dokumentasi">
+                    </div>
+                @elseif($dok->tipe_media === 'foto')
+                    <div style="margin-top: 6px; padding: 6px; background: #f8fafc; border: 1px dashed #64748b; font-size: 8.5px;">
+                        [Lampiran Foto tersimpan pada server: {{ basename($dok->file_bukti) }}]
+                    </div>
+                @elseif($dok->tipe_media === 'video')
+                    <div style="margin-top: 6px; padding: 6px; background: #f1f5f9; border: 1px dashed #64748b; font-size: 8.5px;">
+                        [Lampiran Video MP4 tersimpan pada server: {{ basename($dok->file_bukti) }}]
+                    </div>
+                @endif
+            </div>
+        @endif
+    @endforeach
+
+    @if(!$adaLampiran)
+        <p style="font-size: 9px; color: #64748b;">Tidak ada lampiran media dokumentasi pada data yang dipilih.</p>
+    @endif
+
+    <!-- Tanda Tangan Pengesahan -->
+    <table class="footer-sign">
         <tr>
-            <td style="width: 58%;"></td>
-            <td style="width: 42%; text-align: center;">
+            <td>
+                <em>Catatan: Data evaluasi CSAT bersifat independen terhadap perhitungan SPK ROC-MOORA dan digunakan sebagai bahan evaluasi mutu layanan distribusi Perum BULOG Kantor Cabang Parepare.</em>
+            </td>
+            <td class="text-center">
                 Parepare, {{ now()->translatedFormat('d F Y') }}<br>
-                Mengetahui,<br>
                 <strong>Perum BULOG Kantor Cabang Parepare</strong>
                 <br><br><br><br>
                 <strong><u>{{ $dicetakOleh }}</u></strong><br>
-                Petugas Administrasi Distribusi
+                Admin / Petugas Distribusi
             </td>
         </tr>
     </table>
-
 </body>
 </html>
