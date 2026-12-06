@@ -10,7 +10,7 @@
         <div class="auth-banner-content flex-grow-1 d-flex flex-column justify-content-between">
             <div>
                 <div class="d-flex align-items-center gap-2 mb-4">
-                    <img src="{{ asset('assets/images/bulog-logo.png') }}" alt="Perum BULOG" style="height: 150px;">
+                    <img src="{{ asset('assets/images/bulog-logo.png') }}?v=2" alt="Perum BULOG" style="height: 78px; width: auto; object-fit: contain; background: transparent;">
                 </div>
                 
                 <div style="margin-top: 40px; max-width: 520px;">
@@ -63,7 +63,7 @@
         <div class="auth-card w-100">
             <!-- Mobile Brand Logo -->
             <div class="d-lg-none text-center mb-4">
-                <img src="{{ asset('assets/images/bulog-logo.png') }}" alt="Perum BULOG" class="img-fluid" style="height: 60px; width: auto;">
+                <img src="{{ asset('assets/images/bulog-logo.png') }}?v=2" alt="Perum BULOG" class="img-fluid" style="height: 64px; width: auto; object-fit: contain; background: transparent;">
             </div>
 
             <div class="text-center mb-4">

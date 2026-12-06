@@ -189,41 +189,70 @@
 <div class="row g-4 mb-4">
     <div class="col-12 col-lg-7">
         <div class="custom-card h-100">
-            <h4 class="card-title mb-3"><i class="bi bi-bar-chart-line text-primary me-2"></i>Rata-Rata Skor per Aspek Layanan</h4>
-            <div class="mb-3">
-                <div class="d-flex justify-content-between mb-1 small">
+            <h4 class="card-title mb-1"><i class="bi bi-bar-chart-line text-primary me-2"></i>Rata-Rata Skor per Aspek &amp; Rekomendasi Perbaikan Layanan</h4>
+            <p class="card-subtitle mb-3">Ringkasan skor aktual tiap dimensi penilaian disertai rekomendasi perbaikan layanan distribusi</p>
+
+            <div class="pb-3 mb-3 border-bottom">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1 small">
                     <span class="fw-semibold text-dark">1. Ketepatan Waktu Pengiriman</span>
                     <span class="fw-bold text-primary">{{ number_format($avgTimeliness, 2, ',', '.') }} / 5,00 ({{ $satisfiedPerAspek['waktu'] }}/{{ $totalResponses }} puas)</span>
                 </div>
                 <div class="progress" style="height: 10px;">
                     <div class="progress-bar bg-primary" style="width: {{ ($avgTimeliness / 5) * 100 }}%"></div>
                 </div>
+                <div class="mt-2 ps-2 border-start border-2" style="border-color: #0c2b54 !important;">
+                    <div class="text-uppercase fw-semibold" style="font-size: 10px; letter-spacing: 0.06em; color: #0c2b54;">REKOMENDASI</div>
+                    <p class="mb-0 mt-1" style="font-size: 12px; line-height: 1.5; color: #475569;">
+                        Meningkatkan ketepatan jadwal pengiriman melalui pemantauan distribusi secara berkala agar beras diterima agen sesuai waktu yang ditentukan.
+                    </p>
+                </div>
             </div>
-            <div class="mb-3">
-                <div class="d-flex justify-content-between mb-1 small">
+
+            <div class="pb-3 mb-3 border-bottom">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1 small">
                     <span class="fw-semibold text-dark">2. Kesesuaian Jumlah Beras</span>
                     <span class="fw-bold text-success">{{ number_format($avgQuantity, 2, ',', '.') }} / 5,00 ({{ $satisfiedPerAspek['jumlah'] }}/{{ $totalResponses }} puas)</span>
                 </div>
                 <div class="progress" style="height: 10px;">
                     <div class="progress-bar bg-success" style="width: {{ ($avgQuantity / 5) * 100 }}%"></div>
                 </div>
+                <div class="mt-2 ps-2 border-start border-2" style="border-color: #0c2b54 !important;">
+                    <div class="text-uppercase fw-semibold" style="font-size: 10px; letter-spacing: 0.06em; color: #0c2b54;">REKOMENDASI</div>
+                    <p class="mb-0 mt-1" style="font-size: 12px; line-height: 1.5; color: #475569;">
+                        Mempertahankan akurasi jumlah beras melalui proses verifikasi sebelum pengiriman untuk menghindari ketidaksesuaian jumlah.
+                    </p>
+                </div>
             </div>
-            <div class="mb-3">
-                <div class="d-flex justify-content-between mb-1 small">
+
+            <div class="pb-3 mb-3 border-bottom">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1 small">
                     <span class="fw-semibold text-dark">3. Kondisi / Kualitas Beras</span>
                     <span class="fw-bold text-info">{{ number_format($avgQuality, 2, ',', '.') }} / 5,00 ({{ $satisfiedPerAspek['kondisi'] }}/{{ $totalResponses }} puas)</span>
                 </div>
                 <div class="progress" style="height: 10px;">
                     <div class="progress-bar bg-info" style="width: {{ ($avgQuality / 5) * 100 }}%"></div>
                 </div>
+                <div class="mt-2 ps-2 border-start border-2" style="border-color: #0c2b54 !important;">
+                    <div class="text-uppercase fw-semibold" style="font-size: 10px; letter-spacing: 0.06em; color: #0c2b54;">REKOMENDASI</div>
+                    <p class="mb-0 mt-1" style="font-size: 12px; line-height: 1.5; color: #475569;">
+                        Melakukan pemeriksaan kualitas beras secara konsisten sebelum didistribusikan untuk memastikan beras diterima agen dalam kondisi baik.
+                    </p>
+                </div>
             </div>
+
             <div class="mb-0">
-                <div class="d-flex justify-content-between mb-1 small">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1 small">
                     <span class="fw-semibold text-dark">4. Kemudahan Proses Distribusi</span>
                     <span class="fw-bold text-warning">{{ number_format($avgEase, 2, ',', '.') }} / 5,00 ({{ $satisfiedPerAspek['kemudahan'] }}/{{ $totalResponses }} puas)</span>
                 </div>
                 <div class="progress" style="height: 10px;">
                     <div class="progress-bar bg-warning" style="width: {{ ($avgEase / 5) * 100 }}%"></div>
+                </div>
+                <div class="mt-2 ps-2 border-start border-2" style="border-color: #0c2b54 !important;">
+                    <div class="text-uppercase fw-semibold" style="font-size: 10px; letter-spacing: 0.06em; color: #0c2b54;">REKOMENDASI</div>
+                    <p class="mb-0 mt-1" style="font-size: 12px; line-height: 1.5; color: #475569;">
+                        Menyederhanakan prosedur pengajuan dan meningkatkan transparansi informasi status distribusi agar proses pelayanan lebih mudah bagi agen.
+                    </p>
                 </div>
             </div>
         </div>

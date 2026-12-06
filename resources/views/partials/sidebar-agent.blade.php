@@ -2,7 +2,7 @@
     <!-- Brand Logo & Mobile Close -->
     <div class="sidebar-header">
         <a href="{{ route(auth()->user()->routeTujuanUtama()) }}" class="d-flex align-items-center text-decoration-none">
-            <img src="{{ asset('assets/images/bulog-logo.png') }}" alt="Perum BULOG" class="sidebar-brand-img">
+            <img src="{{ asset('assets/images/bulog-logo.png') }}?v=2" alt="Perum BULOG" class="sidebar-brand-img">
         </a>
         <button type="button" class="sidebar-close-btn d-lg-none" id="sidebarCloseBtn" aria-label="Tutup Menu">
             <i class="bi bi-x-lg"></i>
@@ -19,7 +19,7 @@
         <div class="small text-white-50 px-2 mb-2 text-truncate" title="{{ auth()->user()->nama_lengkap ?? '' }}">
             <i class="bi bi-person-circle me-1"></i>{{ auth()->user()->nama_lengkap ?? 'Agen' }} ({{ auth()->user()->peran ?? '-' }})
         </div>
-        <form action="{{ route('logout') }}" method="POST" id="agentLogoutForm">
+        <form method="POST" action="{{ route('logout') }}" id="agentLogoutForm">
             @csrf
             <button type="submit" class="btn-logout">
                 <i class="bi bi-arrow-left"></i>

@@ -12,19 +12,17 @@ use App\Http\Controllers\Agent;
 |--------------------------------------------------------------------------
 */
 
+// Halaman Landing Page Utama (Publik)
 Route::get('/', function () {
-    if (auth()->check()) {
-        return redirect()->route(auth()->user()->routeTujuanUtama());
-    }
-    return redirect()->route('login');
-});
+    return view('landing');
+})->name('landing');
 
 // Autentikasi
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login'])->name('login.attempt');
 });
-Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->middleware('auth');
+Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
 /*
 |--------------------------------------------------------------------------

@@ -17,7 +17,7 @@
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <!-- Custom Style -->
-    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v=2">
     @stack('styles')
 </head>
 <body>
@@ -33,7 +33,7 @@
             <!-- Mobile / Tablet Sticky Top Navbar -->
             <div class="d-lg-none mobile-topbar">
                 <a href="{{ route(auth()->user()->routeTujuanUtama()) }}" class="d-flex align-items-center gap-2 text-decoration-none text-white">
-                    <img src="{{ asset('assets/images/bulog-logo.png') }}" alt="Perum BULOG" class="mobile-topbar-logo">
+                    <img src="{{ asset('assets/images/bulog-logo.png') }}?v=2" alt="Perum BULOG" class="mobile-topbar-logo">
                     <span class="fw-bold small d-none d-sm-inline">BULOG Parepare</span>
                 </a>
                 <button class="btn btn-outline-light btn-sm d-inline-flex align-items-center gap-1 px-2 py-1" id="sidebarToggleBtn" type="button" aria-label="Buka Menu Navigasi">
@@ -99,6 +99,13 @@
             window.addEventListener('resize', function () {
                 if (window.innerWidth >= 992) {
                     tutupSidebar();
+                }
+            });
+
+            // Muat ulang jika halaman dibuka kembali dari cache browser (bfcache) agar token CSRF selalu segar
+            window.addEventListener('pageshow', function (event) {
+                if (event.persisted) {
+                    window.location.reload();
                 }
             });
         })();
