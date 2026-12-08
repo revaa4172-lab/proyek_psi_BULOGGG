@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\RiceBatch;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class RiceBatchController extends Controller
 {
@@ -99,6 +100,46 @@ class RiceBatchController extends Controller
         ]);
 
         return redirect()->route('admin.batches.index')->with('success', 'Data batch beras berhasil diperbarui.');
+    }
+
+    /**
+     * Tambahkan stok beras (restock) ke batch yang sudah ada secara real-time.
+     */
+    public function restock(Request $request, $id)
+    {
+        $batch = RiceBatch::findOrFail($id);
+
+        if ($batch->status !== 'Aktif') {
+            return redirect()->back()->with('error', "Batch {$batch->kode_batch} berstatus Nonaktif sehingga tidak dapat dilakukan penambahan stok.");
+        }
+
+        $validated = $request->validate([
+            'jumlah_tambah_kg' => 'required|numeric|min:1',
+            'catatan_restock' => 'nullable|string|max:255',
+        ], [
+            'jumlah_tambah_kg.required' => 'Jumlah penambahan stok beras wajib diisi.',
+            'jumlah_tambah_kg.numeric' => 'Jumlah penambahan stok harus berupa angka.',
+            'jumlah_tambah_kg.min' => 'Jumlah penambahan stok beras minimal 1 kg.',
+            'catatan_restock.max' => 'Catatan penambahan stok maksimal 255 karakter.',
+        ]);
+
+        $jumlahTambah = (float) $validated['jumlah_tambah_kg'];
+
+        DB::transaction(function () use ($batch, $jumlahTambah, $validated) {
+            $batch->tambahStok($jumlahTambah);
+
+            if (!empty($validated['catatan_restock'])) {
+                $prefixTanggal = date('d/m/Y');
+                $catatanBaru = "[Restock {$prefixTanggal} +" . number_format($jumlahTambah, 0, ',', '.') . " kg: {$validated['catatan_restock']}]";
+                $batch->keterangan = trim(($batch->keterangan ? $batch->keterangan . ' | ' : '') . $catatanBaru);
+                $batch->save();
+            }
+        });
+
+        return redirect()->back()->with(
+            'success',
+            "Stok batch {$batch->kode_batch} berhasil ditambah sebesar " . number_format($jumlahTambah, 0, ',', '.') . " kg. Total stok tersisa pada batch ini sekarang " . number_format($batch->stok_tersisa, 0, ',', '.') . " kg."
+        );
     }
 
     public function destroy($id)

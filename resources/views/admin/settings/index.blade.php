@@ -92,7 +92,12 @@
                                 <span class="badge {{ $u->status === 'Aktif' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }} border">{{ $u->status }}</span>
                             </td>
                             <td class="text-center">
-                                <form action="{{ route('admin.settings.users.reset', $u->id_pengguna) }}" method="POST" class="d-inline" onsubmit="return confirm('Reset kata sandi akun {{ $u->username }} menjadi password123?')">
+                                <form action="{{ route('admin.settings.users.reset', $u->id_pengguna) }}"
+                                      method="POST"
+                                      class="d-inline js-confirm-form"
+                                      data-confirm-title="Reset Kata Sandi Akun?"
+                                      data-confirm-target="{{ $u->username }} ({{ $u->nama_lengkap }})"
+                                      data-confirm-message="Apakah Anda yakin ingin mereset kata sandi akun {target} menjadi password123?">
                                     @csrf
                                     <button type="submit" class="btn btn-outline-secondary btn-sm">Reset</button>
                                 </form>

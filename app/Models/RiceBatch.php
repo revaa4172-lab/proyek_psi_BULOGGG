@@ -64,4 +64,18 @@ class RiceBatch extends Model
         }
         return $this->save();
     }
+
+    /**
+     * Tambahkan stok beras (restock) ke batch yang sudah ada.
+     * Memperbarui stok_awal dan stok_tersisa secara konsisten agar perhitungan sisa & total stok akurat.
+     */
+    public function tambahStok(float $jumlah): bool
+    {
+        $this->stok_awal = (float) $this->stok_awal + $jumlah;
+        $this->stok_tersisa = (float) $this->stok_tersisa + $jumlah;
+        if ($this->stok_tersisa > 0) {
+            $this->status = 'Aktif';
+        }
+        return $this->save();
+    }
 }

@@ -8,6 +8,7 @@ use App\Models\Distribution;
 use App\Models\RiceApplication;
 use App\Models\RiceBatch;
 use App\Services\IntegrityService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -185,5 +186,40 @@ class DistributionController extends Controller
         $distribution->save();
 
         return redirect()->back()->with('success', "Status distribusi berhasil diperbarui dari '{$statusLama}' menjadi '{$distribution->status}'.");
+    }
+
+    /**
+     * Cetak / Unduh PDF Surat Jalan Supir resmi Perum BULOG Kantor Cabang Parepare.
+     */
+    public function suratJalanPdf($id)
+    {
+        $distribution = Distribution::with(['agen', 'batchBeras', 'pengajuan', 'petugas'])
+            ->findOrFail($id);
+
+        $hasGd = function_exists('imagecreatefrompng');
+        $logoPngPath = public_path('assets/images/bulog-logo.png');
+        $logoJpgPath = public_path('assets/images/bulog-logo-pdf.jpg');
+        $logoBase64 = null;
+
+        if ($hasGd && file_exists($logoPngPath)) {
+            $logoBase64 = 'data:image/png;base64,' . base64_encode(file_get_contents($logoPngPath));
+        } elseif (file_exists($logoJpgPath)) {
+            $logoBase64 = 'data:image/jpeg;base64,' . base64_encode(file_get_contents($logoJpgPath));
+        }
+
+        $data = [
+            'distribution' => $distribution,
+            'logoBase64' => $logoBase64,
+            'dicetakOleh' => auth()->user()->nama_lengkap ?? 'Petugas Gudang BULOG Parepare',
+            'waktuCetak' => now()->translatedFormat('d F Y, H:i') . ' WITA',
+        ];
+
+        $pdf = Pdf::loadView('admin.distributions.surat-jalan-pdf', $data)
+            ->setPaper('a4', 'portrait');
+
+        $kodeAman = preg_replace('/[^A-Za-z0-9\-_]/', '', (string) $distribution->kode_distribusi) ?: $distribution->id_distribusi;
+        $namaFile = "Surat-Jalan-{$kodeAman}.pdf";
+
+        return $pdf->stream($namaFile);
     }
 }

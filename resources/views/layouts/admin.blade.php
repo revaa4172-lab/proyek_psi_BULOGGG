@@ -17,7 +17,7 @@
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <!-- Custom Style -->
-    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v=3">
     @stack('styles')
 </head>
 <body>
@@ -64,6 +64,8 @@
         </main>
     </div>
 
+    @include('partials.confirm-modal')
+
     <!-- Bootstrap 5 JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
@@ -106,6 +108,87 @@
             window.addEventListener('pageshow', function (event) {
                 if (event.persisted) {
                     window.location.reload();
+                }
+            });
+
+            // Custom Confirmation Modal Global (Pengganti confirm() bawaan browser)
+            const confirmOverlay = document.getElementById('customConfirmOverlay');
+            const confirmTitleEl = document.getElementById('customConfirmTitle');
+            const confirmMessageEl = document.getElementById('customConfirmMessage');
+            const confirmCancelBtn = document.getElementById('customConfirmCancelBtn');
+            const confirmProceedBtn = document.getElementById('customConfirmProceedBtn');
+            let pendingConfirmForm = null;
+
+            function tutupConfirmModal() {
+                confirmOverlay?.classList.remove('is-open');
+                confirmOverlay?.setAttribute('aria-hidden', 'true');
+                pendingConfirmForm = null;
+            }
+
+            function bukaConfirmModal(form) {
+                if (!confirmOverlay) return;
+                pendingConfirmForm = form;
+                const title = form.dataset.confirmTitle || 'Konfirmasi Tindakan';
+                const message = form.dataset.confirmMessage || 'Apakah Anda yakin ingin melanjutkan tindakan ini?';
+                const targetName = form.dataset.confirmTarget || '';
+                const proceedLabel = form.dataset.confirmProceed || 'Ya, Lanjutkan';
+
+                if (confirmTitleEl) confirmTitleEl.textContent = title;
+                if (confirmProceedBtn) confirmProceedBtn.textContent = proceedLabel;
+
+                if (confirmMessageEl) {
+                    confirmMessageEl.textContent = '';
+                    if (targetName && message.includes('{target}')) {
+                        const parts = message.split('{target}');
+                        confirmMessageEl.appendChild(document.createTextNode(parts[0]));
+                        const strong = document.createElement('strong');
+                        strong.className = 'text-dark';
+                        strong.textContent = targetName;
+                        confirmMessageEl.appendChild(strong);
+                        confirmMessageEl.appendChild(document.createTextNode(parts.slice(1).join('{target}')));
+                    } else {
+                        confirmMessageEl.textContent = message;
+                    }
+                }
+
+                confirmOverlay.classList.add('is-open');
+                confirmOverlay.setAttribute('aria-hidden', 'false');
+                confirmCancelBtn?.focus();
+            }
+
+            document.addEventListener('submit', function (event) {
+                const form = event.target;
+                if (!(form instanceof HTMLFormElement) || !form.classList.contains('js-confirm-form')) {
+                    return;
+                }
+                if (form.dataset.confirmApproved === '1') {
+                    form.dataset.confirmApproved = '';
+                    return;
+                }
+                event.preventDefault();
+                bukaConfirmModal(form);
+            });
+
+            confirmProceedBtn?.addEventListener('click', function () {
+                if (pendingConfirmForm) {
+                    const formToSubmit = pendingConfirmForm;
+                    tutupConfirmModal();
+                    formToSubmit.dataset.confirmApproved = '1';
+                    formToSubmit.submit();
+                }
+            });
+
+            confirmCancelBtn?.addEventListener('click', tutupConfirmModal);
+
+            confirmOverlay?.addEventListener('click', function (event) {
+                if (event.target === confirmOverlay) {
+                    tutupConfirmModal();
+                }
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && confirmOverlay?.classList.contains('is-open')) {
+                    tutupConfirmModal();
                 }
             });
         })();

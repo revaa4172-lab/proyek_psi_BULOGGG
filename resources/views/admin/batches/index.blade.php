@@ -86,14 +86,32 @@
                             <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1">Nonaktif</span>
                         @endif
                     </td>
-                    <td class="text-center">
-                        <button type="button" class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#modalEditBatch{{ $batch->id_batch }}">
+                    <td class="text-center text-nowrap">
+                        @if($batch->status === 'Aktif')
+                            <button type="button"
+                                    class="btn btn-sm btn-success me-1 btn-open-restock"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalRestockBatch"
+                                    data-restock-url="{{ route('admin.batches.restock', $batch->id_batch) }}"
+                                    data-batch-kode="{{ $batch->kode_batch }}"
+                                    data-batch-produk="{{ $batch->nama_produk }}"
+                                    data-batch-stok="{{ number_format($batch->stok_tersisa, 0, ',', '.') }}"
+                                    title="Tambah Stok ke Batch Ini">
+                                <i class="bi bi-plus-circle me-1"></i> Tambah Stok
+                            </button>
+                        @endif
+                        <button type="button" class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#modalEditBatch{{ $batch->id_batch }}" title="Ubah Batch">
                             <i class="bi bi-pencil-square"></i>
                         </button>
-                        <form action="{{ route('admin.batches.destroy', $batch->id_batch) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus data batch ini?')">
+                        <form action="{{ route('admin.batches.destroy', $batch->id_batch) }}"
+                              method="POST"
+                              class="d-inline js-confirm-form"
+                              data-confirm-title="Hapus Data Batch Beras?"
+                              data-confirm-target="{{ $batch->kode_batch }} ({{ $batch->nama_produk }})"
+                              data-confirm-message="Apakah Anda yakin ingin menghapus data batch {target}? Data batch yang sudah dihapus tidak dapat dikembalikan.">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus Batch">
                                 <i class="bi bi-trash"></i>
                             </button>
                         </form>
@@ -200,4 +218,97 @@
         </div>
     </div>
 </div>
+<!-- Modal Tambah Stok (Restock) Batch -->
+<div class="modal fade" id="modalRestockBatch" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <form action="#" method="POST" id="formRestockBatch">
+                @csrf
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-plus-circle-fill me-2"></i>Tambah Stok Beras (Restock)
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="p-3 bg-light rounded-3 border mb-3 small">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="text-muted">Kode Batch:</span>
+                            <strong class="font-monospace text-primary" id="restockBatchKode">-</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="text-muted">Produk Beras:</span>
+                            <strong class="text-dark" id="restockBatchProduk">-</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted">Stok Tersisa Saat Ini:</span>
+                            <strong class="text-success"><span id="restockBatchStok">0</span> kg</strong>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="inputJumlahTambahKg" class="form-label small fw-bold">
+                            Jumlah Penambahan Stok (kg) <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <input type="number"
+                                   id="inputJumlahTambahKg"
+                                   name="jumlah_tambah_kg"
+                                   class="form-control fw-bold"
+                                   min="1"
+                                   step="1"
+                                   placeholder="Contoh: 2500"
+                                   required>
+                            <span class="input-group-text">kg</span>
+                        </div>
+                        <small class="text-muted">Masukkan jumlah berat beras tambahan minimal 1 kg. Total stok gudang akan bertambah otomatis.</small>
+                    </div>
+
+                    <div class="mb-0">
+                        <label for="inputCatatanRestock" class="form-label small fw-bold">Catatan Penambahan Stok (Opsional)</label>
+                        <input type="text"
+                               id="inputCatatanRestock"
+                               name="catatan_restock"
+                               class="form-control"
+                               maxlength="255"
+                               placeholder="Contoh: Pasokan tambahan tahap II dari Gudang Induk">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-success fw-semibold">
+                        <i class="bi bi-check-circle me-1"></i> Simpan Penambahan Stok
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const restockForm = document.getElementById('formRestockBatch');
+    const kodeEl = document.getElementById('restockBatchKode');
+    const produkEl = document.getElementById('restockBatchProduk');
+    const stokEl = document.getElementById('restockBatchStok');
+    const jumlahInput = document.getElementById('inputJumlahTambahKg');
+    const catatanInput = document.getElementById('inputCatatanRestock');
+
+    document.querySelectorAll('.btn-open-restock').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            if (restockForm) restockForm.action = btn.dataset.restockUrl || '#';
+            if (kodeEl) kodeEl.textContent = btn.dataset.batchKode || '-';
+            if (produkEl) produkEl.textContent = btn.dataset.batchProduk || '-';
+            if (stokEl) stokEl.textContent = btn.dataset.batchStok || '0';
+            if (jumlahInput) {
+                jumlahInput.value = '';
+                setTimeout(function () { jumlahInput.focus(); }, 250);
+            }
+            if (catatanInput) catatanInput.value = '';
+        });
+    });
+});
+</script>
+@endpush

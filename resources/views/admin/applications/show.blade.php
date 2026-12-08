@@ -78,7 +78,12 @@
                         </button>
                     </form>
                     <hr>
-                    <form action="{{ route('admin.applications.reject', $application->id_pengajuan) }}" method="POST" onsubmit="return confirm('Tolak pengajuan ini?')">
+                    <form action="{{ route('admin.applications.reject', $application->id_pengajuan) }}"
+                          method="POST"
+                          class="js-confirm-form"
+                          data-confirm-title="Tolak Pengajuan Kebutuhan?"
+                          data-confirm-target="{{ $application->nomor_pengajuan }} ({{ $application->agen->nama_toko ?? '-' }})"
+                          data-confirm-message="Apakah Anda yakin ingin menolak pengajuan {target}? Status pengajuan akan berubah menjadi Ditolak.">
                         @csrf
                         <div class="mb-2">
                             <label class="form-label small fw-bold text-danger">Alasan Penolakan</label>

@@ -43,6 +43,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
     // Data Beras / Batch
     Route::middleware('rbac:admin.batch')->group(function () {
         Route::resource('batches', Admin\RiceBatchController::class);
+        Route::post('/batches/{id}/restock', [Admin\RiceBatchController::class, 'restock'])->name('batches.restock');
     });
 
     // Verifikasi Pengajuan Kebutuhan Beras
@@ -81,6 +82,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
     Route::middleware('rbac:admin.distribusi')->group(function () {
         Route::resource('distributions', Admin\DistributionController::class);
         Route::post('/distributions/{id}/status', [Admin\DistributionController::class, 'updateStatus'])->name('distributions.status');
+        Route::get('/distributions/{id}/surat-jalan-pdf', [Admin\DistributionController::class, 'suratJalanPdf'])->name('distributions.surat_jalan_pdf');
     });
 
     // Traceability Beras & Verifikasi Integritas HMAC-SHA256

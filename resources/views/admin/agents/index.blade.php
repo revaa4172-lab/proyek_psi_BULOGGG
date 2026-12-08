@@ -84,7 +84,12 @@
                         <button type="button" class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#modalEditAgen{{ $agent->id_agen }}" title="Edit Agen">
                             <i class="bi bi-pencil-square"></i>
                         </button>
-                        <form action="{{ route('admin.agents.destroy', $agent->id_agen) }}" method="POST" class="d-inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus/menonaktifkan agen ini?')">
+                        <form action="{{ route('admin.agents.destroy', $agent->id_agen) }}"
+                              method="POST"
+                              class="d-inline js-confirm-form"
+                              data-confirm-title="Hapus / Nonaktifkan Agen?"
+                              data-confirm-target="{{ $agent->nama_toko }} ({{ $agent->kode_agen }})"
+                              data-confirm-message="Apakah Anda yakin ingin menghapus atau menonaktifkan data agen {target}? Tindakan ini akan memengaruhi ketersediaan agen dalam distribusi.">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus Agen">

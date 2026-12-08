@@ -135,6 +135,7 @@
                         <td class="text-end text-nowrap">
                             <div class="btn-group btn-group-sm">
                                 <a href="{{ route('admin.distributions.show', $dist->id_distribusi) }}" class="btn btn-outline-primary" title="Detail"><i class="bi bi-eye"></i></a>
+                                <a href="{{ route('admin.distributions.surat_jalan_pdf', $dist->id_distribusi) }}" target="_blank" class="btn btn-outline-danger" title="Unduh PDF Surat Jalan"><i class="bi bi-file-earmark-pdf-fill"></i></a>
                                 @if(auth()->user()->memilikiHakAkses('admin.traceability'))
                                     <a href="{{ route('admin.traceability.track', $dist->kode_distribusi) }}" class="btn btn-outline-info" title="Lacak"><i class="bi bi-diagram-3"></i></a>
                                 @endif

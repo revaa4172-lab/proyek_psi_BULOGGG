@@ -25,6 +25,9 @@ class DashboardController extends Controller
 
         $totalStockKg = (float) RiceBatch::sum('stok_tersisa');
         $totalActiveBatches = RiceBatch::where('stok_tersisa', '>', 0)->where('status', 'Aktif')->count();
+        $activeBatchesList = RiceBatch::where('status', 'Aktif')
+            ->orderBy('kode_batch', 'asc')
+            ->get();
 
         // Statistik CSAT
         $allCsat = CsatQuestionnaire::all();
@@ -67,6 +70,6 @@ class DashboardController extends Controller
             'active_batches' => $totalActiveBatches,
         ];
 
-        return view('admin.dashboard', compact('stats', 'recentDistributions', 'needActionApplications'));
+        return view('admin.dashboard', compact('stats', 'recentDistributions', 'needActionApplications', 'activeBatchesList'));
     }
 }

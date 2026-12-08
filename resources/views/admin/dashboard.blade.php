@@ -85,11 +85,18 @@
                 <p class="text-muted small mb-0">{{ $stats['active_batches'] }} Batch Beras Aktif siap disalurkan ke mitra toko resmi</p>
             </div>
         </div>
-        <div class="d-flex flex-wrap align-items-baseline gap-2">
-            <span class="fs-2 fw-bold text-primary">{{ number_format($stats['total_stock_kg'], 0, ',', '.') }}</span>
-            <span class="fs-6 text-muted fw-semibold">kg beras</span>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="d-flex align-items-baseline gap-2 me-md-2">
+                <span class="fs-2 fw-bold text-primary">{{ number_format($stats['total_stock_kg'], 0, ',', '.') }}</span>
+                <span class="fs-6 text-muted fw-semibold">kg beras</span>
+            </div>
             @if(auth()->user()->memilikiHakAkses('admin.batch'))
-                <a href="{{ route('admin.batches.index') }}" class="btn btn-sm btn-outline-primary ms-md-3">Kelola Batch &raquo;</a>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-sm btn-success fw-semibold" data-bs-toggle="modal" data-bs-target="#modalQuickRestockDashboard">
+                        <i class="bi bi-plus-circle me-1"></i> + Tambah Stok
+                    </button>
+                    <a href="{{ route('admin.batches.index') }}" class="btn btn-sm btn-outline-primary">Kelola Batch &raquo;</a>
+                </div>
             @endif
         </div>
     </div>
@@ -265,4 +272,97 @@
         </table>
     </div>
 </div>
+
+@if(auth()->user()->memilikiHakAkses('admin.batch'))
+<!-- Modal Cepat Tambah Stok Batch dari Dashboard -->
+<div class="modal fade" id="modalQuickRestockDashboard" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            @if(isset($activeBatchesList) && $activeBatchesList->isNotEmpty())
+                <form action="{{ route('admin.batches.restock', $activeBatchesList->first()->id_batch) }}" method="POST" id="formDashboardRestock">
+                    @csrf
+                    <div class="modal-header bg-success text-white">
+                        <h5 class="modal-title fw-bold">
+                            <i class="bi bi-plus-circle-fill me-2"></i>Tambah Stok Beras Gudang
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="dashboardSelectBatch" class="form-label small fw-bold">
+                                Pilih Batch Beras Aktif <span class="text-danger">*</span>
+                            </label>
+                            <select id="dashboardSelectBatch" class="form-select" required>
+                                @foreach($activeBatchesList as $batchItem)
+                                    <option value="{{ route('admin.batches.restock', $batchItem->id_batch) }}">
+                                        {{ $batchItem->kode_batch }} — {{ $batchItem->nama_produk }} (Sisa: {{ number_format($batchItem->stok_tersisa, 0, ',', '.') }} kg)
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="dashboardJumlahTambahKg" class="form-label small fw-bold">
+                                Jumlah Penambahan Stok (kg) <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <input type="number"
+                                       id="dashboardJumlahTambahKg"
+                                       name="jumlah_tambah_kg"
+                                       class="form-control fw-bold"
+                                       min="1"
+                                       step="1"
+                                       placeholder="Contoh: 3000"
+                                       required>
+                                <span class="input-group-text">kg</span>
+                            </div>
+                            <small class="text-muted">Penambahan stok akan langsung memperbarui total persediaan gudang BULOG Parepare.</small>
+                        </div>
+
+                        <div class="mb-0">
+                            <label for="dashboardCatatanRestock" class="form-label small fw-bold">Catatan Penambahan (Opsional)</label>
+                            <input type="text"
+                                   id="dashboardCatatanRestock"
+                                   name="catatan_restock"
+                                   class="form-control"
+                                   maxlength="255"
+                                   placeholder="Contoh: Pengadaan tambahan stok minggu ini">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-success fw-semibold">
+                            <i class="bi bi-check-circle me-1"></i> Simpan Penambahan Stok
+                        </button>
+                    </div>
+                </form>
+            @else
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Tambah Stok Beras</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body text-center py-4">
+                    <i class="bi bi-inbox fs-1 text-muted d-block mb-2"></i>
+                    <p class="text-muted small mb-3">Belum ada batch beras berstatus <strong>Aktif</strong>. Silakan buat batch baru terlebih dahulu pada halaman Data Beras / Batch.</p>
+                    <a href="{{ route('admin.batches.index') }}" class="btn btn-bulog-primary">Ke Halaman Data Beras / Batch</a>
+                </div>
+            @endif
+        </div>
+    </div>
+</div>
+@endif
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const selectBatch = document.getElementById('dashboardSelectBatch');
+    const restockForm = document.getElementById('formDashboardRestock');
+    if (selectBatch && restockForm) {
+        selectBatch.addEventListener('change', function () {
+            restockForm.action = selectBatch.value;
+        });
+    }
+});
+</script>
+@endpush

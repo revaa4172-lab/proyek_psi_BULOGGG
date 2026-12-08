@@ -5,6 +5,9 @@
 @section('page_subtitle', 'Informasi surat jalan pengiriman, data armada, dan status penerimaan agen resmi')
 
 @section('header_actions')
+<a href="{{ route('admin.distributions.surat_jalan_pdf', $distribution->id_distribusi) }}" target="_blank" class="btn btn-danger shadow-sm" title="Unduh PDF Surat Jalan">
+    <i class="bi bi-file-earmark-pdf-fill me-1"></i> Unduh PDF Surat Jalan
+</a>
 @if(auth()->user()->memilikiHakAkses('admin.traceability'))
 <a href="{{ route('admin.traceability.track', $distribution->kode_distribusi) }}" class="btn btn-primary">
     <i class="bi bi-diagram-3 me-1"></i> Lacak Traceability
@@ -24,7 +27,12 @@
                     <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill mb-2">Surat Jalan Penyaluran</span>
                     <h3 class="card-title mb-0 font-monospace">{{ $distribution->kode_distribusi }}</h3>
                 </div>
-                <span class="badge {{ $distribution->status === 'Dikirim' ? 'bg-info' : 'bg-success' }} fs-6">{{ $distribution->status }}</span>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="badge {{ $distribution->status === 'Dikirim' ? 'bg-info' : 'bg-success' }} fs-6">{{ $distribution->status }}</span>
+                    <a href="{{ route('admin.distributions.surat_jalan_pdf', $distribution->id_distribusi) }}" target="_blank" class="btn btn-sm btn-outline-danger" title="Unduh PDF Surat Jalan">
+                        <i class="bi bi-file-earmark-pdf-fill me-1"></i> PDF Surat Jalan
+                    </a>
+                </div>
             </div>
 
             <div class="row g-3 py-3 border-top border-bottom my-2 small">
