@@ -134,7 +134,10 @@ class DistributionController extends Controller
         DB::transaction(function () use ($validated, $pengajuan, $batch) {
             $prefix = date('Ym');
             $urut = Distribution::where('kode_distribusi', 'like', "DST-{$prefix}-%")->count() + 1;
-            $kode = sprintf('DST-%s-%03d', $prefix, $urut);
+            do {
+                $kode = sprintf('DST-%s-%03d', $prefix, $urut);
+                $urut++;
+            } while (Distribution::where('kode_distribusi', $kode)->exists());
 
             $distribution = new Distribution();
             $distribution->kode_distribusi = $kode;
@@ -145,6 +148,7 @@ class DistributionController extends Controller
             $distribution->jumlah_kg = (float) $validated['jumlah_kg'];
             $distribution->tanggal_berangkat = $validated['tanggal_berangkat'];
             $distribution->tanggal_distribusi = $validated['tanggal_berangkat'];
+            // Status awal distribusi baru selalu 'Dikirim' sampai agen mengonfirmasi dokumentasi & CSAT
             $distribution->status = 'Dikirim';
             $distribution->nama_supir = $validated['nama_supir'];
             $distribution->plat_kendaraan = strtoupper($validated['plat_kendaraan']);

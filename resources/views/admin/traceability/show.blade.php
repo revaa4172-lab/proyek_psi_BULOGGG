@@ -111,16 +111,16 @@
 
             <!-- Step 4 -->
             <div class="mb-4 position-relative">
-                @php $adaTerima = (bool) $distribution->penerimaan; @endphp
+                @php $adaTerima = $distribution->sudahDikonfirmasiLengkap(); @endphp
                 <span class="position-absolute top-0 start-0 translate-middle p-2 {{ $adaTerima ? 'bg-success' : 'bg-secondary' }} text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; left: -17px !important;"><i class="bi bi-shop"></i></span>
                 <div class="ms-3">
                     <h6 class="fw-bold text-dark mb-1">4. Penerimaan Fisik &amp; Dokumentasi Pesanan di Toko Agen</h6>
                     @if($adaTerima)
                         <div class="p-3 bg-light rounded-3 small border-start border-success border-3">
                             <div class="row g-2">
-                                <div class="col-sm-4"><strong>Waktu Terima:</strong> {{ $distribution->penerimaan->tanggal_terima->translatedFormat('d F Y H:i') }}</div>
-                                <div class="col-sm-4"><strong>Jumlah Diterima:</strong> <strong class="text-success">{{ number_format($distribution->penerimaan->jumlah_diterima, 0, ',', '.') }} kg</strong></div>
-                                <div class="col-sm-4"><strong>Status:</strong> {{ $distribution->penerimaan->status }}</div>
+                                <div class="col-sm-4"><strong>Waktu Terima:</strong> {{ $distribution->penerimaan?->tanggal_terima ? $distribution->penerimaan->tanggal_terima->translatedFormat('d F Y H:i') : '-' }}</div>
+                                <div class="col-sm-4"><strong>Jumlah Diterima:</strong> <strong class="text-success">{{ number_format($distribution->penerimaan?->jumlah_diterima ?? 0, 0, ',', '.') }} kg</strong></div>
+                                <div class="col-sm-4"><strong>Status:</strong> {{ $distribution->penerimaan?->status ?? $distribution->status }}</div>
                                 @if($distribution->dokumentasi)
                                     <div class="col-12 mt-2">
                                         <strong>Dokumentasi ({{ strtoupper($distribution->dokumentasi->tipe_media) }}):</strong> {{ $distribution->dokumentasi->keterangan_dokumentasi }}
@@ -132,7 +132,7 @@
                             </div>
                         </div>
                     @else
-                        <div class="p-3 bg-light rounded-3 small text-muted">Menunggu konfirmasi penerimaan &amp; dokumentasi dari agen.</div>
+                        <div class="p-3 bg-light rounded-3 small text-muted">Menunggu konfirmasi penerimaan, dokumentasi, &amp; penilaian CSAT dari agen.</div>
                     @endif
                 </div>
             </div>

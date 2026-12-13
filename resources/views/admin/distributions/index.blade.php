@@ -190,15 +190,15 @@
 
 <!-- Modal Catat Distribusi Baru -->
 <div class="modal fade" id="createDistributionModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
-            <form action="{{ route('admin.distributions.store') }}" method="POST">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content" style="max-height: 90vh;">
+            <form action="{{ route('admin.distributions.store') }}" method="POST" class="d-flex flex-column" style="max-height: 90vh;">
                 @csrf
-                <div class="modal-header bg-primary text-white">
+                <div class="modal-header bg-primary text-white flex-shrink-0">
                     <h5 class="modal-title"><i class="bi bi-truck me-2"></i>Catat Pengiriman Distribusi Baru</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body" style="overflow-y: auto; max-height: calc(90vh - 130px);">
                     <div class="row g-3">
                         <div class="col-12">
                             <label class="form-label fw-semibold">Pilih Pengajuan Berstatus Disetujui <span class="text-danger">*</span></label>

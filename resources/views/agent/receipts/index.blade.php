@@ -72,7 +72,12 @@
                             <span class="badge bg-secondary-subtle text-secondary border">{{ $dist->plat_kendaraan ?? '-' }}</span>
                         </td>
                         <td class="text-nowrap">{{ $dist->tanggal_distribusi ? $dist->tanggal_distribusi->translatedFormat('d M Y') : '-' }}</td>
-                        <td><span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Dikirim</span></td>
+                        <td>
+                            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">{{ $dist->status }}</span>
+                            @if($dist->status !== 'Dikirim')
+                                <div class="small text-warning-emphasis mt-1" style="font-size: 11px;">Belum dokumentasi &amp; CSAT</div>
+                            @endif
+                        </td>
                         <td class="text-end text-nowrap">
                             <a href="{{ route('agent.receipts.show', $dist->id_distribusi) }}" class="btn btn-sm btn-bulog-navy shadow-sm">
                                 <i class="bi bi-camera me-1"></i> Dokumentasi &amp; Konfirmasi

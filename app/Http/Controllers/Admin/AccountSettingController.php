@@ -76,17 +76,23 @@ class AccountSettingController extends Controller
             'username' => 'required|string|max:50|unique:pengguna,username',
             'email' => 'required|email|max:255|unique:pengguna,email',
             'kata_sandi' => 'required|string|min:6',
-            'peran' => 'required|in:Admin,Agen',
             'id_agen' => 'nullable|exists:agen,id_agen',
             'status' => 'required|in:Aktif,Nonaktif',
         ], [
+            'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
+            'username.required' => 'Username wajib diisi.',
             'username.unique' => 'Username telah digunakan, silakan pilih username lain.',
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
             'email.unique' => 'Email telah digunakan.',
+            'kata_sandi.required' => 'Kata sandi awal wajib diisi.',
             'kata_sandi.min' => 'Kata sandi minimal terdiri dari 6 karakter.',
+            'id_agen.exists' => 'Data agen yang dipilih tidak valid.',
+            'status.in' => 'Status akun harus Aktif atau Nonaktif.',
         ]);
 
-        $kodePeran = $validated['peran'] === 'Admin' ? 'admin' : 'agen';
-        $peranModel = Peran::where('kode_peran', $kodePeran)->firstOrFail();
+        // Paksa peran menjadi 'Agen' di sisi backend agar tidak dapat dimanipulasi menjadi Admin
+        $peranModel = Peran::where('kode_peran', 'agen')->firstOrFail();
 
         $user = User::create([
             'id_peran' => $peranModel->id_peran,
@@ -94,11 +100,11 @@ class AccountSettingController extends Controller
             'username' => $validated['username'],
             'email' => $validated['email'],
             'kata_sandi' => Hash::make($validated['kata_sandi']),
-            'peran' => $validated['peran'],
+            'peran' => 'Agen',
             'status' => $validated['status'],
         ]);
 
-        if ($validated['peran'] === 'Agen' && !empty($validated['id_agen'])) {
+        if (!empty($validated['id_agen'])) {
             $agent = Agent::find($validated['id_agen']);
             if ($agent) {
                 $agent->id_pengguna = $user->id_pengguna;
@@ -106,7 +112,7 @@ class AccountSettingController extends Controller
             }
         }
 
-        return redirect()->route('admin.settings.index')->with('success', "Akun '{$user->username}' berhasil dibuat.");
+        return redirect()->route('admin.settings.index')->with('success', "Akun Agen '{$user->username}' berhasil dibuat.");
     }
 
     public function toggleStatus($id)

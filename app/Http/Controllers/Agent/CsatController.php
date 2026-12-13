@@ -18,8 +18,8 @@ class CsatController extends Controller
     {
         $agent = Auth::user()->agen;
 
-        $pendingQuery = Distribution::with(['batchBeras', 'agen'])
-            ->where('status', 'Dikirim')
+        $pendingQuery = Distribution::with(['batchBeras', 'agen', 'penerimaan', 'dokumentasi', 'csat'])
+            ->where('status', '!=', 'Ditolak')
             ->orderBy('created_at', 'desc');
 
         $csatQuery = CsatQuestionnaire::with(['distribusi.batchBeras', 'distribusi.dokumentasi', 'distribusi.penerimaan', 'agen'])
@@ -30,7 +30,7 @@ class CsatController extends Controller
             $csatQuery->where('id_agen', $agent->id_agen);
         }
 
-        $pendingDistributions = $pendingQuery->get();
+        $pendingDistributions = $pendingQuery->get()->filter(fn ($d) => !$d->sudahDikonfirmasiLengkap())->values();
         $riwayatCsat = $csatQuery->get();
 
         return view('agent.csat.create', compact('agent', 'pendingDistributions', 'riwayatCsat'));

@@ -23,6 +23,24 @@ class CriteriaDataCollectorService
     public function syncApplicationCriteria(RiceApplication $pengajuan): array
     {
         $agen = $pengajuan->agen;
+        if (!$agen) {
+            return [
+                'nilai' => [
+                    'C1' => (float) $pengajuan->jumlah_kebutuhan_kg,
+                    'C2' => (float) $pengajuan->stok_tersisa,
+                    'C3' => 85.00,
+                    'C4' => 100.0,
+                ],
+                'detail_c3' => [
+                    'nilai' => 85.00,
+                    'total_diterima_lalu' => 0.0,
+                    'total_kuota_lalu' => 0.0,
+                    'periode_lalu' => '-',
+                    'rumus_teks' => 'Baseline agen tidak ditemukan = 85,00%',
+                ],
+            ];
+        }
+
         $periode = $pengajuan->periode
             ?: ($pengajuan->tanggal_dibutuhkan ? $pengajuan->tanggal_dibutuhkan->format('Y-m') : date('Y-m'));
 

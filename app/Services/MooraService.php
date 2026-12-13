@@ -165,7 +165,7 @@ class MooraService
 
         // Tahap 1: Proporsi & Kuota Awal dibatasi kebutuhan terverifikasi
         foreach ($preferenceData as &$pRow) {
-            $prop = $totalShifted > 0 ? ($pRow['shifted_preference'] / $totalShifted) : (1.0 / $m);
+            $prop = $totalShifted > 0 ? ($pRow['shifted_preference'] / $totalShifted) : ($m > 0 ? (1.0 / $m) : 0.0);
             $kuotaAwal = $prop * $availableStock;
             $kuotaBatas = min($kuotaAwal, $pRow['needed_quantity_kg']);
 

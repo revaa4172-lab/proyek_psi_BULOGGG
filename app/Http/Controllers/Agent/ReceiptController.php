@@ -36,8 +36,9 @@ class ReceiptController extends Controller
 
         $allDistributions = $distQuery->get();
 
-        $pendingReceipts = $allDistributions->filter(fn ($item) => $item->status === 'Dikirim');
-        $completedReceipts = $allDistributions->filter(fn ($item) => in_array($item->status, ['Diterima', 'Diterima sebagian']));
+        // Pesanan tetap berada di daftar menunggu konfirmasi sampai penerimaan (tanggal_terima), dokumentasi, & CSAT benar-benar terisi
+        $pendingReceipts = $allDistributions->filter(fn ($item) => $item->status !== 'Ditolak' && !$item->sudahDikonfirmasiLengkap());
+        $completedReceipts = $allDistributions->filter(fn ($item) => $item->sudahDikonfirmasiLengkap());
 
         $totalReceivedKg = (float) $receiptQuery->sum('jumlah_diterima');
 
@@ -78,9 +79,14 @@ class ReceiptController extends Controller
         $distribution = $query->findOrFail($distributionId);
         $targetIdAgen = $agent ? $agent->id_agen : $distribution->id_agen;
 
-        if (in_array($distribution->status, ['Diterima', 'Diterima sebagian']) && $distribution->penerimaan) {
+        if ($distribution->status === 'Ditolak') {
             return redirect()->route('agent.receipts.index')
-                ->with('info', 'Pesanan distribusi ini sudah pernah dikonfirmasi sebelumnya.');
+                ->with('error', 'Pesanan distribusi berstatus Ditolak tidak dapat dikonfirmasi.');
+        }
+
+        if ($distribution->sudahDikonfirmasiLengkap()) {
+            return redirect()->route('agent.receipts.index')
+                ->with('info', 'Pesanan distribusi ini sudah pernah dikonfirmasi lengkap beserta dokumentasi dan penilaian CSAT.');
         }
 
         $validated = $request->validate([

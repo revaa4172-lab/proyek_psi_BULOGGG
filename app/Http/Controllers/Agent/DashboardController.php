@@ -29,12 +29,18 @@ class DashboardController extends Controller
             ->whereIn('status', ['Diajukan', 'Diverifikasi'])
             ->count();
 
-        $inTransitDistributionsCount = (clone $distQuery)
-            ->where('status', 'Dikirim')
-            ->count();
+        $allDistributions = (clone $distQuery)
+            ->with(['batchBeras', 'agen', 'penerimaan', 'dokumentasi', 'csat'])
+            ->orderBy('created_at', 'desc')
+            ->get();
 
-        $completedReceiptsCount = (clone $distQuery)
-            ->whereIn('status', ['Diterima', 'Diterima sebagian'])
+        $inTransitDeliveries = $allDistributions
+            ->filter(fn ($d) => $d->status !== 'Ditolak' && !$d->sudahDikonfirmasiLengkap())
+            ->values();
+
+        $inTransitDistributionsCount = $inTransitDeliveries->count();
+        $completedReceiptsCount = $allDistributions
+            ->filter(fn ($d) => $d->sudahDikonfirmasiLengkap())
             ->count();
 
         $totalReceivedKg = (float) (clone $receiptQuery)->sum('jumlah_diterima');
@@ -49,12 +55,6 @@ class DashboardController extends Controller
             ->with('agen')
             ->orderBy('created_at', 'desc')
             ->take(5)
-            ->get();
-
-        $inTransitDeliveries = (clone $distQuery)
-            ->with(['batchBeras', 'agen'])
-            ->where('status', 'Dikirim')
-            ->orderBy('created_at', 'desc')
             ->get();
 
         $stats = [

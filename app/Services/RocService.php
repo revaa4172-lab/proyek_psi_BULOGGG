@@ -40,7 +40,7 @@ class RocService
         $totalWeight = 0.0;
 
         foreach ($kriteriaList as $kriteria) {
-            $k = (int) $kriteria->urutan_kepentingan;
+            $k = max(1, min($n, (int) $kriteria->urutan_kepentingan));
             $sum = 0.0;
             $pecahanParts = [];
 

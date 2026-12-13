@@ -91,6 +91,9 @@
 @section('content')
 <div class="row g-4">
     <div class="col-lg-8">
+        @php
+            $sudahDikonfirmasiLengkap = $distribution->sudahDikonfirmasiLengkap();
+        @endphp
         <!-- Ringkasan Pesanan -->
         <div class="custom-card mb-4 border-top border-primary border-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -98,9 +101,19 @@
                     <span class="badge bg-primary-subtle text-primary border border-primary-subtle mb-1">Ringkasan Pesanan Distribusi</span>
                     <h4 class="card-title mb-0 font-monospace">{{ $distribution->kode_distribusi }}</h4>
                 </div>
-                <span class="badge {{ $distribution->status === 'Dikirim' ? 'bg-warning text-dark' : 'bg-success' }} px-3 py-2">
-                    Status: {{ $distribution->status }}
-                </span>
+                @if($sudahDikonfirmasiLengkap)
+                    <span class="badge bg-success px-3 py-2">
+                        Status: {{ $distribution->status }} (Terkonfirmasi)
+                    </span>
+                @elseif($distribution->status === 'Ditolak')
+                    <span class="badge bg-danger px-3 py-2">
+                        Status: Ditolak
+                    </span>
+                @else
+                    <span class="badge bg-warning text-dark px-3 py-2">
+                        Menunggu Dokumentasi &amp; CSAT ({{ $distribution->status }})
+                    </span>
+                @endif
             </div>
 
             <div class="row g-3 bg-light p-3 rounded-3 small">
@@ -129,7 +142,7 @@
             </div>
         </div>
 
-        @if($distribution->status === 'Dikirim')
+        @if(!$sudahDikonfirmasiLengkap && $distribution->status !== 'Ditolak')
             <form action="{{ route('agent.receipts.confirm', $distribution->id_distribusi) }}" method="POST" enctype="multipart/form-data" id="formKonfirmasiShopee">
                 @csrf
 
@@ -304,8 +317,18 @@
                     </div>
                 </div>
             </form>
+        @elseif($distribution->status === 'Ditolak')
+            <div class="custom-card border-danger">
+                <div class="alert alert-danger d-flex align-items-center mb-0">
+                    <i class="bi bi-x-octagon-fill fs-2 me-3 text-danger"></i>
+                    <div>
+                        <h5 class="alert-heading mb-1">Pengiriman Berstatus Ditolak</h5>
+                        <p class="mb-0 small">Distribusi ini berstatus <strong>Ditolak</strong> sehingga tidak memerlukan konfirmasi penerimaan.</p>
+                    </div>
+                </div>
+            </div>
         @else
-            <!-- Sudah Dikonfirmasi -->
+            <!-- Sudah Dikonfirmasi Lengkap (Penerimaan + Dokumentasi + CSAT) -->
             <div class="custom-card border-success">
                 <div class="alert alert-success d-flex align-items-center mb-4">
                     <i class="bi bi-patch-check-fill fs-2 me-3 text-success"></i>

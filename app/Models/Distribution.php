@@ -90,4 +90,18 @@ class Distribution extends Model
     {
         return $this->isIntegrityValid() ? 'Valid' : 'Tidak valid (diduga berubah)';
     }
+
+    /**
+     * Tentukan apakah pesanan benar-benar telah dikonfirmasi lengkap oleh agen
+     * (penerimaan beserta tanggal_terima terisi, dokumentasi foto/video terunggah, dan CSAT terisi).
+     */
+    public function sudahDikonfirmasiLengkap(): bool
+    {
+        return (bool) (
+            $this->penerimaan
+            && !empty($this->penerimaan->tanggal_terima)
+            && $this->dokumentasi
+            && $this->csat
+        );
+    }
 }

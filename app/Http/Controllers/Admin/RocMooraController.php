@@ -150,6 +150,8 @@ class RocMooraController extends Controller
         QuotaRecommendation::where('id_pengajuan', $pengajuan->id_pengajuan)
             ->update(['status_persetujuan' => 'Disetujui']);
 
-        return redirect()->back()->with('success', "Kuota akhir sebesar " . number_format($finalQuota, 0, ',', '.') . " kg untuk {$pengajuan->agen->nama_toko} berhasil ditetapkan dan berstatus Disetujui.");
+        $namaToko = $pengajuan->agen?->nama_toko ?? 'Agen';
+
+        return redirect()->back()->with('success', "Kuota akhir sebesar " . number_format($finalQuota, 0, ',', '.') . " kg untuk {$namaToko} berhasil ditetapkan dan berstatus Disetujui.");
     }
 }

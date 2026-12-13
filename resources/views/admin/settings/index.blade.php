@@ -2,7 +2,7 @@
 
 @section('title', 'Pengaturan Akun')
 @section('page_title', 'Pengaturan Akun Pengguna')
-@section('page_subtitle', 'Kelola akun Admin dan Agen pada tabel pengguna (bcrypt) serta tautan ke Manajemen RBAC')
+@section('page_subtitle', 'Kelola daftar akun pengguna dan pembuatan akun baru khusus peran Agen (bcrypt) serta tautan ke Manajemen RBAC')
 
 @section('header_actions')
 <a href="{{ route('admin.rbac.index') }}" class="btn btn-outline-primary btn-sm">
@@ -123,49 +123,53 @@
 
     <div class="col-lg-4">
         <div class="custom-card">
-            <h4 class="card-title mb-3">Tambah Akun Baru</h4>
+            <h4 class="card-title mb-1">Tambah Akun Agen Baru</h4>
+            <p class="text-muted small mb-3">Pembuatan akun baru dibatasi khusus untuk peran <strong>Agen / Toko Resmi</strong>.</p>
             <form action="{{ route('admin.settings.users.store') }}" method="POST">
                 @csrf
                 <div class="mb-3">
-                    <label class="form-label small fw-bold">Nama Lengkap</label>
-                    <input type="text" name="nama_lengkap" class="form-control" required>
+                    <label class="form-label small fw-bold">Nama Lengkap <span class="text-danger">*</span></label>
+                    <input type="text" name="nama_lengkap" class="form-control @error('nama_lengkap') is-invalid @enderror" value="{{ old('nama_lengkap') }}" required>
+                    @error('nama_lengkap')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="mb-3">
-                    <label class="form-label small fw-bold">Username</label>
-                    <input type="text" name="username" class="form-control" required>
+                    <label class="form-label small fw-bold">Username <span class="text-danger">*</span></label>
+                    <input type="text" name="username" class="form-control @error('username') is-invalid @enderror" value="{{ old('username') }}" required>
+                    @error('username')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="mb-3">
-                    <label class="form-label small fw-bold">Email</label>
-                    <input type="email" name="email" class="form-control" required>
+                    <label class="form-label small fw-bold">Email <span class="text-danger">*</span></label>
+                    <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" required>
+                    @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="mb-3">
-                    <label class="form-label small fw-bold">Kata Sandi Awal</label>
-                    <input type="password" name="kata_sandi" class="form-control" minlength="6" required>
+                    <label class="form-label small fw-bold">Kata Sandi Awal <span class="text-danger">*</span></label>
+                    <input type="password" name="kata_sandi" class="form-control @error('kata_sandi') is-invalid @enderror" minlength="6" required>
+                    @error('kata_sandi')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="mb-3">
-                    <label class="form-label small fw-bold">Peran</label>
-                    <select name="peran" id="roleSelect" class="form-select" onchange="document.getElementById('agentSelectContainer').style.display = this.value === 'Admin' ? 'none' : 'block'">
-                        <option value="Agen" selected>Agen</option>
-                        <option value="Admin">Admin</option>
-                    </select>
+                    <label class="form-label small fw-bold">Peran Akun</label>
+                    <input type="text" class="form-control bg-light fw-semibold text-primary" value="Agen" readonly disabled>
+                    <small class="text-muted" style="font-size: 11px;">Akun Admin hanya satu (Admin utama BULOG) dan tidak dapat ditambahkan melalui formulir ini.</small>
                 </div>
                 <div class="mb-3" id="agentSelectContainer">
                     <label class="form-label small fw-bold">Agen Terkait</label>
-                    <select name="id_agen" class="form-select">
+                    <select name="id_agen" class="form-select @error('id_agen') is-invalid @enderror">
                         <option value="">Pilih agen...</option>
                         @foreach($agents as $a)
-                            <option value="{{ $a->id_agen }}">{{ $a->kode_agen }} - {{ $a->nama_toko }}</option>
+                            <option value="{{ $a->id_agen }}" {{ (string) old('id_agen') === (string) $a->id_agen ? 'selected' : '' }}>{{ $a->kode_agen }} - {{ $a->nama_toko }}</option>
                         @endforeach
                     </select>
+                    @error('id_agen')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="mb-4">
                     <label class="form-label small fw-bold">Status Akun</label>
                     <select name="status" class="form-select">
-                        <option value="Aktif" selected>Aktif</option>
-                        <option value="Nonaktif">Nonaktif</option>
+                        <option value="Aktif" {{ old('status', 'Aktif') === 'Aktif' ? 'selected' : '' }}>Aktif</option>
+                        <option value="Nonaktif" {{ old('status') === 'Nonaktif' ? 'selected' : '' }}>Nonaktif</option>
                     </select>
                 </div>
-                <button type="submit" class="btn btn-bulog-navy w-100">Simpan Akun</button>
+                <button type="submit" class="btn btn-bulog-navy w-100">Simpan Akun Agen</button>
             </form>
         </div>
     </div>

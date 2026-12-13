@@ -61,20 +61,25 @@
         </div>
 
         <div class="mb-4 position-relative">
-            @php $adaTerima = (bool) $distribution->penerimaan; @endphp
+            @php $adaTerima = $distribution->sudahDikonfirmasiLengkap(); @endphp
             <span class="position-absolute top-0 start-0 translate-middle p-2 {{ $adaTerima ? 'bg-success' : 'bg-secondary' }} text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; left: -17px !important;"><i class="bi bi-check2-circle"></i></span>
             <div class="ms-3">
                 <h6 class="fw-bold text-dark mb-1">3. Penerimaan &amp; Dokumentasi Pesanan</h6>
                 @if($adaTerima)
                     <div class="p-3 bg-light rounded-3 small border-start border-success border-3">
-                        <div><strong>Diterima:</strong> {{ number_format($distribution->penerimaan->jumlah_diterima, 0, ',', '.') }} kg ({{ $distribution->penerimaan->status }}) pada {{ $distribution->penerimaan->tanggal_terima->translatedFormat('d F Y H:i') }}</div>
+                        <div><strong>Diterima:</strong> {{ number_format($distribution->penerimaan?->jumlah_diterima ?? 0, 0, ',', '.') }} kg ({{ $distribution->penerimaan?->status ?? $distribution->status }}) pada {{ $distribution->penerimaan?->tanggal_terima ? $distribution->penerimaan->tanggal_terima->translatedFormat('d F Y H:i') : '-' }}</div>
                         @if($distribution->dokumentasi)
                             <div class="mt-2"><strong>Dokumentasi:</strong> {{ $distribution->dokumentasi->keterangan_dokumentasi }}</div>
                         @endif
                     </div>
+                @elseif($distribution->status === 'Ditolak')
+                    <div class="p-3 bg-light rounded-3 small text-danger">
+                        Distribusi berstatus <strong>Ditolak</strong>.
+                    </div>
                 @else
                     <div class="p-3 bg-light rounded-3 small text-muted">
-                        Belum dikonfirmasi. <a href="{{ route('agent.receipts.show', $distribution->id_distribusi) }}" class="fw-bold">Klik untuk Dokumentasi, CSAT &amp; Konfirmasi Pesanan</a>.
+                        Belum dikonfirmasi lengkap (menunggu dokumentasi &amp; penilaian CSAT).
+                        <a href="{{ route('agent.receipts.show', $distribution->id_distribusi) }}" class="fw-bold">Klik untuk Dokumentasi, CSAT &amp; Konfirmasi Pesanan</a>.
                     </div>
                 @endif
             </div>

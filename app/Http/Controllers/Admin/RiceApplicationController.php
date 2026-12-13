@@ -77,8 +77,10 @@ class RiceApplicationController extends Controller
         // Sinkronisasi otomatis nilai kriteria (C1-C4) ke tabel nilai_kriteria_agen
         $this->criteriaCollector->syncApplicationCriteria($application);
 
+        $namaToko = $application->agen?->nama_toko ?? 'Agen';
+
         return redirect()->route('admin.applications.index')
-            ->with('success', "Pengajuan No. {$application->nomor_pengajuan} milik {$application->agen->nama_toko} berhasil diverifikasi dan masuk ke perhitungan ROC & MOORA.");
+            ->with('success', "Pengajuan No. {$application->nomor_pengajuan} milik {$namaToko} berhasil diverifikasi dan masuk ke perhitungan ROC & MOORA.");
     }
 
     public function reject(Request $request, $id)

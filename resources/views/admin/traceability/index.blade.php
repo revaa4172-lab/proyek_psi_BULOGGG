@@ -8,9 +8,8 @@
 <div class="custom-card mb-4">
     <label class="form-label fw-bold text-dark mb-2"><i class="bi bi-search me-1 text-primary"></i> Lacak Riwayat Rantai Pasok Beras</label>
     <form action="{{ route('admin.traceability.index') }}" method="GET" class="d-flex flex-column flex-sm-row gap-2">
-        <div class="position-relative flex-grow-1">
-            <i class="bi bi-upc-scan position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
-            <input type="text" name="code" class="form-control ps-5 py-2 rounded-3" placeholder="Masukkan Kode Distribusi (DST-...) atau Kode Batch (BTH-...)" value="{{ request('code') }}" required>
+        <div class="flex-grow-1">
+            <input type="text" name="code" class="form-control px-3 py-2 rounded-3" placeholder="Masukkan Kode Distribusi (DST-...) atau Kode Batch (BTH-...)" value="{{ request('code') }}" required>
         </div>
         <button type="submit" class="btn btn-bulog-navy px-4"><i class="bi bi-search me-1"></i> Lacak Sekarang</button>
     </form>
