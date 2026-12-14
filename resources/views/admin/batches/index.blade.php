@@ -177,45 +177,43 @@
 <!-- Modal Tambah Batch -->
 <div class="modal fade" id="modalTambahBatch" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
-            <form action="{{ route('admin.batches.store') }}" method="POST">
-                @csrf
-                <div class="modal-header">
-                    <h5 class="modal-title fw-bold">Tambah Batch Beras Baru</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <form action="{{ route('admin.batches.store') }}" method="POST" class="modal-content">
+            @csrf
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Tambah Batch Beras Baru</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Kode Batch (Unik)</label>
+                    <input type="text" name="kode_batch" class="form-control" value="BTH-{{ date('Y') }}-{{ str_pad($totalBatches + 42, 3, '0', STR_PAD_LEFT) }}" required>
                 </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold">Kode Batch (Unik)</label>
-                        <input type="text" name="kode_batch" class="form-control" value="BTH-{{ date('Y') }}-{{ str_pad($totalBatches + 42, 3, '0', STR_PAD_LEFT) }}" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold">Nama Produk Beras</label>
-                        <select name="nama_produk" class="form-select" required>
-                            <option value="Beras SPHP Medium 5kg" selected>Beras SPHP Medium 5kg</option>
-                            <option value="Beras SPHP Premium 10kg">Beras SPHP Premium 10kg</option>
-                            <option value="Beras Medium PSO 50kg">Beras Medium PSO 50kg</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold">Stok Awal Masuk (kg)</label>
-                        <input type="number" step="10" name="stok_awal" class="form-control" placeholder="Contoh: 5000" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold">Tanggal Masuk</label>
-                        <input type="date" name="tanggal_masuk" class="form-control" value="{{ date('Y-m-d') }}" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold">Keterangan / Sumber Pasokan</label>
-                        <textarea name="keterangan" class="form-control" rows="2" placeholder="Contoh: Pengadaan beras petani lokal Sidrap, Gudang BULOG Parepare"></textarea>
-                    </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Nama Produk Beras</label>
+                    <select name="nama_produk" class="form-select" required>
+                        <option value="Beras SPHP Medium 5kg" selected>Beras SPHP Medium 5kg</option>
+                        <option value="Beras SPHP Premium 10kg">Beras SPHP Premium 10kg</option>
+                        <option value="Beras Medium PSO 50kg">Beras Medium PSO 50kg</option>
+                    </select>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-bulog-primary">Simpan Batch</button>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Stok Awal Masuk (kg)</label>
+                    <input type="number" step="10" name="stok_awal" class="form-control" placeholder="Contoh: 5000" required>
                 </div>
-            </form>
-        </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Tanggal Masuk</label>
+                    <input type="date" name="tanggal_masuk" class="form-control" value="{{ date('Y-m-d') }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Keterangan / Sumber Pasokan</label>
+                    <textarea name="keterangan" class="form-control" rows="2" placeholder="Contoh: Pengadaan beras petani lokal Sidrap, Gudang BULOG Parepare"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-bulog-primary">Simpan Batch</button>
+            </div>
+        </form>
     </div>
 </div>
 <!-- Modal Tambah Stok (Restock) Batch -->

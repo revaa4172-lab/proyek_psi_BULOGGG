@@ -181,64 +181,62 @@
 <!-- Modal Tambah Agen -->
 <div class="modal fade" id="modalTambahAgen" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
-            <form action="{{ route('admin.agents.store') }}" method="POST">
-                @csrf
-                <div class="modal-header">
-                    <h5 class="modal-title fw-bold">Tambah Agen / Toko Resmi Baru</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <form action="{{ route('admin.agents.store') }}" method="POST" class="modal-content">
+            @csrf
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Tambah Agen / Toko Resmi Baru</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Kode Agen</label>
+                    <input type="text" name="kode_agen" class="form-control" value="{{ old('kode_agen', 'AG-' . str_pad($totalCount + 1, 3, '0', STR_PAD_LEFT)) }}" required>
                 </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold">Kode Agen</label>
-                        <input type="text" name="kode_agen" class="form-control" value="{{ old('kode_agen', 'AG-' . str_pad($totalCount + 1, 3, '0', STR_PAD_LEFT)) }}" required>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Nama Toko / Agen</label>
+                    <input type="text" name="nama_toko" class="form-control" value="{{ old('nama_toko') }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Nama Pemilik</label>
+                    <input type="text" name="nama_pemilik" class="form-control" value="{{ old('nama_pemilik') }}">
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Kecamatan</label>
+                        <input type="text" name="kecamatan" class="form-control" placeholder="Ujung / Soreang / Bacukiki" value="{{ old('kecamatan') }}">
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold">Nama Toko / Agen</label>
-                        <input type="text" name="nama_toko" class="form-control" value="{{ old('nama_toko') }}" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold">Nama Pemilik</label>
-                        <input type="text" name="nama_pemilik" class="form-control" value="{{ old('nama_pemilik') }}">
-                    </div>
-                    <div class="row g-2 mb-3">
-                        <div class="col-md-6">
-                            <label class="form-label small fw-bold">Kecamatan</label>
-                            <input type="text" name="kecamatan" class="form-control" placeholder="Ujung / Soreang / Bacukiki" value="{{ old('kecamatan') }}">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-bold">Nomor Kontak / WhatsApp</label>
-                            <input type="text" name="nomor_telepon" class="form-control" value="{{ old('nomor_telepon') }}" required>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold">Alamat Lengkap Toko</label>
-                        <textarea name="alamat" class="form-control" rows="2" required>{{ old('alamat') }}</textarea>
-                    </div>
-                    <div class="row g-2 mb-3">
-                        <div class="col-md-4">
-                            <label class="form-label small fw-bold">Jarak (km)</label>
-                            <input type="number" step="0.1" name="jarak_ke_gudang_km" class="form-control" value="{{ old('jarak_ke_gudang_km', '3.0') }}" required>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label small fw-bold">Pelanggan (C4)</label>
-                            <input type="number" name="jumlah_pelanggan" class="form-control" value="{{ old('jumlah_pelanggan', '250') }}" min="1" required>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label small fw-bold">Status</label>
-                            <select name="status" class="form-select">
-                                <option value="Aktif" selected>Aktif</option>
-                                <option value="Nonaktif">Nonaktif</option>
-                            </select>
-                        </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Nomor Kontak / WhatsApp</label>
+                        <input type="text" name="nomor_telepon" class="form-control" value="{{ old('nomor_telepon') }}" required>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-bulog-primary">Simpan Agen</button>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Alamat Lengkap Toko</label>
+                    <textarea name="alamat" class="form-control" rows="2" required>{{ old('alamat') }}</textarea>
                 </div>
-            </form>
-        </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">Jarak (km)</label>
+                        <input type="number" step="0.1" name="jarak_ke_gudang_km" class="form-control" value="{{ old('jarak_ke_gudang_km', '3.0') }}" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">Pelanggan (C4)</label>
+                        <input type="number" name="jumlah_pelanggan" class="form-control" value="{{ old('jumlah_pelanggan', '250') }}" min="1" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">Status</label>
+                        <select name="status" class="form-select">
+                            <option value="Aktif" selected>Aktif</option>
+                            <option value="Nonaktif">Nonaktif</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-bulog-primary">Simpan Agen</button>
+            </div>
+        </form>
     </div>
 </div>
 @endsection
