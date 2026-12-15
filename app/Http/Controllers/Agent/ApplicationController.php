@@ -15,7 +15,7 @@ class ApplicationController extends Controller
         $user = Auth::user();
         $agent = $user->agen;
 
-        $query = RiceApplication::with('agen');
+        $query = RiceApplication::with(['agen', 'distribusi.penerimaan', 'distribusi.dokumentasi', 'distribusi.csat']);
         if ($agent) {
             $query->where('id_agen', $agent->id_agen);
         }
@@ -146,7 +146,14 @@ class ApplicationController extends Controller
         $user = Auth::user();
         $agent = $user->agen;
 
-        $application = RiceApplication::with(['agen', 'verifikator'])->findOrFail($id);
+        $application = RiceApplication::with([
+            'agen',
+            'verifikator',
+            'distribusi.batchBeras',
+            'distribusi.penerimaan',
+            'distribusi.dokumentasi',
+            'distribusi.csat',
+        ])->findOrFail($id);
 
         // Jika akun terhubung sebagai Agen spesifik, batasi hanya ke pengajuan miliknya.
         // Jika akses lintas-modul via RBAC (misal Admin dengan izin agen.pengajuan), izinkan melihat detail.

@@ -144,6 +144,13 @@
                 </div>
             </form>
 
+            <div class="d-grid mt-2">
+                <a href="{{ url('/') }}" class="btn btn-outline-secondary d-inline-flex align-items-center justify-content-center gap-2 py-2 rounded-3 fw-medium small">
+                    <i class="bi bi-arrow-left"></i>
+                    <span>Kembali ke Beranda</span>
+                </a>
+            </div>
+
             <div class="text-center text-muted small mt-4">
                 <span class="d-block">&copy; {{ date('Y') }} Perum BULOG Kantor Cabang Parepare.</span>
                 <span>Sistem Informasi Traceability Distribusi Beras.</span>

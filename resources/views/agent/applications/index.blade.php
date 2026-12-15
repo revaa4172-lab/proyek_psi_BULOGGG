@@ -57,8 +57,19 @@
                     <td>{{ number_format($app->stok_tersisa, 0, ',', '.') }} kg</td>
                     <td class="fw-bold text-success">{{ $app->kuota_disetujui ? number_format($app->kuota_disetujui, 0, ',', '.') . ' kg' : '-' }}</td>
                     <td><span class="badge {{ $app->status_badge_class }} px-2 py-1">{{ $app->status }}</span></td>
-                    <td class="text-center">
+                    <td class="text-center text-nowrap">
+                        @php
+                            $distMenunggu = $app->distribusi
+                                ->where('status', '!=', 'Ditolak')
+                                ->sortByDesc('id_distribusi')
+                                ->first(fn ($d) => !$d->sudahDikonfirmasiLengkap());
+                        @endphp
                         <a href="{{ route('agent.applications.show', $app->id_pengajuan) }}" class="btn btn-sm btn-outline-primary">Detail</a>
+                        @if($distMenunggu && auth()->user()->memilikiHakAkses('agen.penerimaan'))
+                            <a href="{{ route('agent.receipts.show', $distMenunggu->id_distribusi) }}" class="btn btn-sm btn-warning text-dark fw-semibold ms-1" title="Konfirmasi Penerimaan & CSAT">
+                                <i class="bi bi-check2-square me-1"></i>Konfirmasi
+                            </a>
+                        @endif
                     </td>
                 </tr>
                 @empty

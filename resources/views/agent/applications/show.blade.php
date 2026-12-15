@@ -72,10 +72,46 @@
                 <div class="alert alert-danger py-2 small mb-3"><strong>Alasan Penolakan:</strong> {{ $application->alasan_penolakan }}</div>
             @endif
             @if($application->catatan_agen)
-                <div class="p-3 bg-light rounded small"><strong>Catatan Tambahan Anda:</strong> {{ $application->catatan_agen }}</div>
+                <div class="p-3 bg-light rounded small mb-3"><strong>Catatan Tambahan Anda:</strong> {{ $application->catatan_agen }}</div>
             @endif
 
-             <button class="btn btn-sm btn-outline-warning">Konfirmasi</button>
+            @php
+                $distribusiAktif = $application->distribusi
+                    ->where('status', '!=', 'Ditolak')
+                    ->sortByDesc('id_distribusi');
+                $distribusiMenunggu = $distribusiAktif->first(fn ($d) => !$d->sudahDikonfirmasiLengkap());
+                $distribusiTerakhir = $distribusiAktif->first();
+            @endphp
+
+            @if(auth()->user()->memilikiHakAkses('agen.penerimaan'))
+                @if($distribusiMenunggu)
+                    <div class="mt-4 pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div class="small text-muted">
+                            <i class="bi bi-truck text-primary me-1"></i>
+                            Pengiriman <strong class="font-monospace text-dark">{{ $distribusiMenunggu->kode_distribusi }}</strong>
+                            ({{ number_format($distribusiMenunggu->jumlah_kg, 0, ',', '.') }} kg) menunggu konfirmasi penerimaan, dokumentasi, &amp; penilaian CSAT.
+                        </div>
+                        <a href="{{ route('agent.receipts.show', $distribusiMenunggu->id_distribusi) }}" class="btn btn-warning text-dark fw-semibold shadow-sm">
+                            <i class="bi bi-check2-square me-1"></i> Konfirmasi
+                        </a>
+                    </div>
+                @elseif($distribusiTerakhir && $distribusiTerakhir->sudahDikonfirmasiLengkap())
+                    <div class="mt-4 pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div class="small text-success fw-medium">
+                            <i class="bi bi-patch-check-fill me-1"></i>
+                            Penerimaan distribusi <span class="font-monospace">{{ $distribusiTerakhir->kode_distribusi }}</span> telah dikonfirmasi lengkap beserta dokumentasi &amp; CSAT.
+                        </div>
+                        <a href="{{ route('agent.receipts.show', $distribusiTerakhir->id_distribusi) }}" class="btn btn-sm btn-outline-success">
+                            <i class="bi bi-eye me-1"></i> Lihat Konfirmasi
+                        </a>
+                    </div>
+                @elseif($application->status === 'Disetujui')
+                    <div class="mt-4 pt-3 border-top small text-muted">
+                        <i class="bi bi-clock-history text-primary me-1"></i>
+                        Kuota telah disetujui. Menunggu pencatatan jadwal pengiriman armada dari Gudang Perum BULOG Parepare sebelum konfirmasi penerimaan dapat dilakukan.
+                    </div>
+                @endif
+            @endif
         </div>
     </div>
 </div>
